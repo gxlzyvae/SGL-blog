@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="以 1.25 为比例的排版阶梯示意图">
+  <rect width="1200" height="420" fill="#F8F7F4"/>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#242424">
+    <!-- 刻度基线 -->
+    <line x1="80" y1="350" x2="1120" y2="350" stroke="#E5E2DC"/>
+    <line x1="80" y1="80" x2="80" y2="350" stroke="#242424"/>
+
+    <!-- 阶梯 -->
+    <line x1="120" y1="300" x2="1120" y2="300" stroke="#E5E2DC"/>
+    <text x="140" y="322" font-size="15">16px · 正文</text>
+    <text x="140" y="278" font-size="20">20px · 小标题</text>
+    <text x="340" y="248" font-size="25">25px</text>
+    <text x="520" y="212" font-size="31">31px · 章节标题</text>
+    <text x="740" y="168" font-size="39">39px</text>
+    <text x="960" y="112" font-size="49" fill="#A35D3A">1.25⁵</text>
+
+    <!-- 连接线 -->
+    <g stroke="#A35D3A" stroke-width="1" stroke-dasharray="3 4">
+      <path d="M200 296 260 282"/>
+      <path d="M400 242 455 224"/>
+      <path d="M620 206 675 190"/>
+      <path d="M830 162 885 146"/>
+    </g>
+
+    <text x="140" y="392" font-size="14" font-family="Inter, 'Segoe UI', sans-serif" fill="#858585">相邻两级相差 1.25 倍，标题层级之间才有可感知的落差。</text>
+  </g>
+</svg>

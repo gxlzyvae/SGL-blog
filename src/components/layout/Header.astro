@@ -1,0 +1,185 @@
+---
+import MobileMenu from './MobileMenu.astro';
+import ThemeToggle from '@/components/common/ThemeToggle.astro';
+import { navItems, siteConfig } from '@/config/site';
+
+const pathname = Astro.url.pathname;
+
+function isCurrent(item: (typeof navItems)[number]): boolean {
+  return item.match(pathname);
+}
+---
+
+<header class="site-header" data-header>
+  <div class="container-page header-inner">
+    <a class="wordmark" href="/" aria-label={`${siteConfig.name} 首页`}>
+      <span class="wordmark-mark" aria-hidden="true"></span>
+      <span class="wordmark-text">{siteConfig.name}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={['nav-link', isCurrent(item) && 'is-current']}
+            aria-current={isCurrent(item) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a class="search-link" href="/search/" aria-label="搜索文章" title="搜索文章（快捷键 /）">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          ></path>
+        </svg>
+      </a>
+      <ThemeToggle />
+      <MobileMenu currentPath={pathname} />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--color-rule);
+    background-color: color-mix(in oklab, var(--color-paper) 86%, transparent);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    transition:
+      box-shadow 0.3s var(--ease-editorial),
+      border-color 0.3s var(--ease-editorial);
+  }
+
+  .site-header:global(.is-scrolled) {
+    box-shadow: 0 1px 24px -12px rgb(0 0 0 / 0.35);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: var(--header-height);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .wordmark-mark {
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 50%;
+    position: relative;
+    flex: none;
+  }
+
+  .wordmark-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0.18rem;
+    background-color: var(--color-accent);
+    border-radius: 50%;
+  }
+
+  .wordmark:hover .wordmark-text {
+    color: var(--color-accent);
+  }
+
+  .wordmark-text {
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 1.6rem;
+  }
+
+  .nav-link {
+    position: relative;
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
+    letter-spacing: 0.03em;
+    color: var(--color-muted);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .nav-link:hover {
+    color: var(--color-ink);
+  }
+
+  .nav-link.is-current {
+    color: var(--color-ink);
+  }
+
+  .nav-link.is-current::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--color-accent);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .search-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--color-muted);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .search-link:hover {
+    color: var(--color-ink);
+  }
+
+  .search-link svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  @media (min-width: 1024px) {
+    .desktop-nav {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) {
+    const update = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>

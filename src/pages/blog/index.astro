@@ -1,0 +1,21 @@
+---
+import PostExplorer from '@/components/blog/PostExplorer.astro';
+import { siteConfig, siteStartYear } from '@/config/site';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getCategoryStats, getPosts, getTagStats } from '@/utils/blog';
+
+const posts = await getPosts();
+const categories = await getCategoryStats();
+const tags = await getTagStats();
+
+const description = `共 ${posts.length} 篇文章，涵盖技术探索、AI 实践、项目记录与随笔思考。支持按分类和标签筛选。`;
+---
+
+<PageLayout
+  title="文章"
+  description={description}
+  eyebrow="Blog / 全部文章"
+  lead={`从 ${siteStartYear} 年写到现在，一共 ${posts.length} 篇。按分类或标签筛选，也可以直接往下读。`}
+>
+  <PostExplorer posts={posts} categories={categories} tags={tags} pageSize={siteConfig.postsPerPage} />
+</PageLayout>

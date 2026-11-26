@@ -1,0 +1,534 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getTagStats } from '@/utils/blog';
+
+const tags = (await getTagStats()).slice(0, 6);
+
+const description = '站内全文搜索：可以搜索文章标题、摘要与正文内容。';
+---
+
+<PageLayout
+  title="搜索"
+  description={description}
+  eyebrow="Search / 搜索"
+  lead="输入关键词，实时检索全部文章的标题、摘要与正文。索引在构建时生成，不依赖任何后端服务。"
+  noindex
+>
+  <div class="search" data-search>
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+        <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <input
+        type="search"
+        class="search-input"
+        data-search-input
+        placeholder="搜索文章…"
+        aria-label="搜索文章"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="search"
+      />
+      <button type="button" class="search-clear" data-search-clear aria-label="清空搜索" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          ></path>
+        </svg>
+      </button>
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+
+    <div class="search-meta">
+      <p class="search-status" data-search-status role="status" aria-live="polite">输入关键词开始搜索</p>
+      <p class="search-hint">↑ ↓ 选择 · Enter 打开 · Esc 清空</p>
+    </div>
+
+    <ol class="search-results" data-search-results aria-label="搜索结果"></ol>
+
+    <div class="search-state" data-search-empty hidden>
+      <p class="search-state-title">没有找到相关的文章</p>
+      <p class="search-state-desc">换一个更短的关键词，或者直接浏览全部文章。</p>
+      <a class="btn btn-ghost" href="/blog/">浏览全部文章</a>
+    </div>
+
+    <div class="search-state" data-search-error hidden>
+      <p class="search-state-title">搜索索引还不可用</p>
+      <p class="search-state-desc">
+        Pagefind 的索引是在构建完成后生成的，开发服务器里没有索引。请先运行
+        <code>npm run build</code>，再用 <code>npm run preview</code> 打开本站。
+      </p>
+    </div>
+
+    <div class="search-tips" data-search-tips>
+      <p class="kicker search-tips-label">可以试试</p>
+      <ul class="search-tips-list">
+        {
+          tags.map((tag) => (
+            <li>
+              <button type="button" class="tag-pill" data-search-suggestion={tag.name}>
+                {tag.name}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</PageLayout>
+
+<style>
+  .search {
+    max-width: 46rem;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-ink);
+    background-color: var(--color-card);
+  }
+
+  .search-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    color: var(--color-muted);
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    flex: none;
+  }
+
+  .search-clear:hover {
+    color: var(--color-ink);
+  }
+
+  .search-clear svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .search-kbd {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding-inline: 0.3rem;
+    border: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+
+  .search-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .search-status {
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .search-hint {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .search-results:empty {
+    border-bottom: 0;
+  }
+
+  .search-result {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .search-result:last-child {
+    border-bottom: 0;
+  }
+
+  .search-result-link {
+    display: block;
+    padding-block: 1.25rem;
+    border-left: 2px solid transparent;
+    padding-left: 0;
+    transition:
+      border-color 0.15s var(--ease-editorial),
+      padding-left 0.15s var(--ease-editorial);
+  }
+
+  .search-result-link:hover,
+  .search-result-link.is-active {
+    border-color: var(--color-accent);
+    padding-left: 0.9rem;
+  }
+
+  .search-result-title {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .search-result:hover .search-result-title {
+    color: var(--color-accent);
+  }
+
+  .search-result-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .search-result-excerpt {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .search-results mark {
+    background-color: transparent;
+  }
+
+  .search-state {
+    padding: 3rem 1rem;
+    text-align: center;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    margin-top: 1.5rem;
+  }
+
+  .search-state-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--color-ink);
+  }
+
+  .search-state-desc {
+    margin: 0.6rem auto 1.25rem;
+    max-width: 32rem;
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: var(--color-muted);
+  }
+
+  .search-state-desc code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-paper-deep);
+  }
+
+  .search-tips {
+    margin-top: 2.5rem;
+  }
+
+  .search-tips-label {
+    margin-bottom: 0.9rem;
+  }
+
+  .search-tips-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .search-tips-list .tag-pill {
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .search-results mark {
+    background-color: transparent;
+  }
+</style>
+
+<style is:global>
+  /* 搜索结果条目由 JS 动态创建，无法命中 Astro 的 scoped 样式 */
+  .search-result-excerpt mark {
+    background-color: color-mix(in oklab, var(--color-accent) 18%, transparent);
+    color: var(--color-ink);
+    padding: 0 0.1em;
+  }
+</style>
+
+<script>
+  interface PagefindResultData {
+    url: string;
+    excerpt: string;
+    meta: { title?: string; date?: string };
+  }
+
+  interface PagefindSearchResult {
+    data: () => Promise<PagefindResultData>;
+  }
+
+  interface PagefindModule {
+    init: () => Promise<void>;
+    search: (query: string) => Promise<{ results: PagefindSearchResult[] }>;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-search]');
+
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-search-input]');
+    const clearButton = root.querySelector<HTMLButtonElement>('[data-search-clear]');
+    const status = root.querySelector<HTMLElement>('[data-search-status]');
+    const resultsList = root.querySelector<HTMLOListElement>('[data-search-results]');
+    const emptyState = root.querySelector<HTMLElement>('[data-search-empty]');
+    const errorState = root.querySelector<HTMLElement>('[data-search-error]');
+    const tips = root.querySelector<HTMLElement>('[data-search-tips]');
+
+    let pagefind: PagefindModule | null = null;
+    let loadFailed = false;
+    let debounceTimer: number | undefined;
+    let requestId = 0;
+    let activeIndex = -1;
+
+    const setStatus = (text: string): void => {
+      if (status) status.textContent = text;
+    };
+
+    const show = (element: HTMLElement | null, visible: boolean): void => {
+      if (element) element.hidden = !visible;
+    };
+
+    const setActive = (index: number): void => {
+      const links = [...(resultsList?.querySelectorAll<HTMLAnchorElement>('.search-result-link') ?? [])];
+      links.forEach((link, i) => link.classList.toggle('is-active', i === index));
+      activeIndex = index;
+      if (index >= 0 && links[index]) {
+        links[index].scrollIntoView({ block: 'nearest' });
+      }
+    };
+
+    const loadPagefind = async (): Promise<PagefindModule | null> => {
+      if (pagefind) return pagefind;
+      if (loadFailed) return null;
+
+      try {
+        // 运行时路径：索引由 `pagefind --site dist` 在构建后生成，不能被打包器解析。
+        // 这里不传 baseUrl —— Pagefind 会从脚本地址自动推导站点根路径；
+        // 手动传 baseUrl 会被当作结果链接的前缀，导致 /pagefind/blog/... 这类错误地址。
+        const bundleUrl = '/pagefind/pagefind.js';
+        const imported = (await import(/* @vite-ignore */ bundleUrl)) as PagefindModule;
+        await imported.init();
+        pagefind = imported;
+        return pagefind;
+      } catch {
+        loadFailed = true;
+        return null;
+      }
+    };
+
+    const renderResults = (data: PagefindResultData[]): void => {
+      if (!resultsList) return;
+      resultsList.innerHTML = '';
+      activeIndex = -1;
+
+      for (const item of data) {
+        const itemElement = document.createElement('li');
+        itemElement.className = 'search-result';
+
+        const link = document.createElement('a');
+        link.className = 'search-result-link';
+        link.href = item.url;
+
+        const title = document.createElement('span');
+        title.className = 'search-result-title';
+        title.textContent = item.meta.title ?? item.url;
+
+        const meta = document.createElement('span');
+        meta.className = 'search-result-meta';
+        meta.textContent = item.meta.date ? `${item.meta.date} · ${item.url}` : item.url;
+
+        const excerpt = document.createElement('p');
+        excerpt.className = 'search-result-excerpt';
+        // Pagefind 的 excerpt 已做 HTML 转义，只保留 <mark> 高亮
+        excerpt.innerHTML = item.excerpt;
+
+        link.append(title, meta, excerpt);
+        itemElement.append(link);
+        resultsList.append(itemElement);
+      }
+    };
+
+    const runSearch = async (query: string): Promise<void> => {
+      const trimmed = query.trim();
+      const currentRequest = ++requestId;
+
+      if (clearButton) clearButton.hidden = trimmed.length === 0;
+
+      if (trimmed.length === 0) {
+        renderResults([]);
+        show(emptyState, false);
+        show(errorState, false);
+        show(tips, true);
+        setStatus('输入关键词开始搜索');
+        return;
+      }
+
+      const loaded = await loadPagefind();
+      if (currentRequest !== requestId) return;
+
+      if (!loaded) {
+        renderResults([]);
+        show(tips, false);
+        show(emptyState, false);
+        show(errorState, true);
+        setStatus('搜索不可用');
+        return;
+      }
+
+      setStatus('搜索中…');
+
+      try {
+        const result = await loaded.search(trimmed);
+        if (currentRequest !== requestId) return;
+
+        const sliced = result.results.slice(0, 12);
+        const data = await Promise.all(sliced.map((entry) => entry.data()));
+        if (currentRequest !== requestId) return;
+
+        renderResults(data);
+        show(tips, false);
+        show(errorState, false);
+        show(emptyState, data.length === 0);
+        setStatus(data.length > 0 ? `找到 ${data.length} 篇文章` : '没有找到相关文章');
+      } catch {
+        show(errorState, true);
+        setStatus('搜索出错了');
+      }
+    };
+
+    const updateUrl = (query: string): void => {
+      const params = new URLSearchParams(window.location.search);
+      if (query.trim()) params.set('q', query.trim());
+      else params.delete('q');
+      const next = `${window.location.pathname}${params.toString() ? `?${params}` : ''}`;
+      window.history.replaceState(null, '', next);
+    };
+
+    const scheduleSearch = (query: string): void => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        void runSearch(query);
+        updateUrl(query);
+      }, 200);
+    };
+
+    input?.addEventListener('input', () => {
+      scheduleSearch(input.value);
+    });
+
+    input?.addEventListener('keydown', (event) => {
+      const links = [...(resultsList?.querySelectorAll<HTMLAnchorElement>('.search-result-link') ?? [])];
+
+      if (event.key === 'ArrowDown' && links.length > 0) {
+        event.preventDefault();
+        setActive(Math.min(links.length - 1, activeIndex + 1));
+      } else if (event.key === 'ArrowUp' && links.length > 0) {
+        event.preventDefault();
+        setActive(Math.max(0, activeIndex - 1));
+      } else if (event.key === 'Enter' && activeIndex >= 0 && links[activeIndex]) {
+        event.preventDefault();
+        links[activeIndex].click();
+      } else if (event.key === 'Escape') {
+        input.value = '';
+        scheduleSearch('');
+        input.blur();
+      }
+    });
+
+    clearButton?.addEventListener('click', () => {
+      if (!input) return;
+      input.value = '';
+      input.focus();
+      scheduleSearch('');
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-search-suggestion]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!input) return;
+        input.value = button.dataset.searchSuggestion ?? '';
+        input.focus();
+        scheduleSearch(input.value);
+      });
+    });
+
+    // 全局快捷键：/ 聚焦搜索框
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      const typing = target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+      if (event.key === '/' && !typing) {
+        event.preventDefault();
+        input?.focus();
+      }
+    });
+
+    // 初始查询
+    const initial = new URLSearchParams(window.location.search).get('q') ?? '';
+    if (initial && input) {
+      input.value = initial;
+      if (clearButton) clearButton.hidden = false;
+      void runSearch(initial);
+    }
+  }
+</script>

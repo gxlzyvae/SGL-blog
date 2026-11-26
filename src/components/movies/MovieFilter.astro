@@ -1,0 +1,233 @@
+---
+/**
+ * 电影筛选器：分类单选 + 标签多选 + 关键词搜索 + 清除
+ * 只是界面，筛选逻辑在列表页的脚本里
+ */
+import type { GenreStat, TagStat } from '@/utils/movies';
+
+interface Props {
+  genres: GenreStat[];
+  tags: TagStat[];
+  total: number;
+}
+
+const { genres, tags, total } = Astro.props;
+---
+
+<form class="movie-filter" data-movie-filter onsubmit="return false">
+  <div class="filter-row">
+    <span class="filter-label kicker">分类</span>
+    <div class="chips" role="group" aria-label="按分类筛选">
+      <button type="button" class="chip is-active" data-movie-genre="all" aria-pressed="true">
+        全部
+        <span class="chip-count">{total}</span>
+      </button>
+      {
+        genres.map((genre) => (
+          <button
+            type="button"
+            class="chip"
+            data-movie-genre={genre.name}
+            aria-pressed="false"
+            data-empty={genre.count === 0 ? 'true' : undefined}
+          >
+            {genre.name}
+            <span class="chip-count">{genre.count}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <span class="filter-label kicker">标签</span>
+    <div class="chips" role="group" aria-label="按标签筛选">
+      {
+        tags.map((tag) => (
+          <button
+            type="button"
+            class="chip chip-tag"
+            data-movie-tag={tag.name}
+            aria-pressed="false"
+          >
+            {tag.name}
+            {tag.count > 1 && <span class="chip-count">{tag.count}</span>}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="filter-row filter-actions">
+    <label class="filter-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+        <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <input
+        type="search"
+        data-movies-search
+        placeholder="搜索片名…"
+        aria-label="搜索电影"
+        autocomplete="off"
+      />
+    </label>
+
+    <button type="button" class="filter-reset" data-movies-reset hidden>清除筛选</button>
+  </div>
+</form>
+
+<style>
+  .movie-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+  }
+
+  .filter-label {
+    flex: none;
+    width: 2.5rem;
+    padding-top: 0.15rem;
+    color: var(--color-muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial),
+      background-color 0.2s var(--ease-editorial);
+  }
+
+  .chip:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink-soft);
+  }
+
+  .chip.is-active {
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .chip[data-empty='true'] {
+    opacity: 0.55;
+  }
+
+  .chip-count {
+    font-size: 0.625rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip.is-active .chip-count {
+    color: var(--color-paper);
+    opacity: 0.7;
+  }
+
+  .chip-tag {
+    font-size: 0.6875rem;
+    padding: 0.1rem 0.5rem;
+  }
+
+  .filter-actions {
+    align-items: center;
+    margin-top: 0.15rem;
+  }
+
+  .filter-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    max-width: 20rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-muted);
+    transition: border-color 0.2s var(--ease-editorial);
+  }
+
+  .filter-search:focus-within {
+    border-color: var(--color-ink);
+  }
+
+  .filter-search svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+  }
+
+  .filter-search input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  .filter-search input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .filter-reset {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    cursor: pointer;
+    border-bottom: 1px solid var(--color-rule);
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .filter-reset:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    .filter-row {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .filter-label {
+      width: auto;
+    }
+
+    .filter-reset {
+      margin-left: 0;
+    }
+  }
+</style>

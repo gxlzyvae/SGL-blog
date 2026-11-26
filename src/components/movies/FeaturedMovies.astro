@@ -1,0 +1,141 @@
+---
+/**
+ * 精选推荐：1–3 部，海报 + 片名 + 年份类型 + 一句话推荐
+ */
+import MoviePoster from '@/components/movies/MoviePoster.astro';
+import { formatGenres, moviePath, type MovieEntry } from '@/utils/movies';
+
+interface Props {
+  movies: MovieEntry[];
+}
+
+const { movies } = Astro.props;
+---
+
+{
+  movies.length > 0 && (
+    <section class="featured" aria-labelledby="featured-title">
+      <header class="section-head">
+        <h2 id="featured-title" class="section-title">
+          精选推荐
+        </h2>
+        <p class="section-sub">挑了三部，值得专门留出一个晚上。</p>
+      </header>
+
+      <div class="featured-grid">
+        {movies.map((movie) => (
+          <a class="featured-card" href={moviePath(movie)}>
+            <div class="featured-poster">
+              <MoviePoster poster={movie.data.poster} title={movie.data.title} priority />
+            </div>
+            <div class="featured-body">
+              <p class="featured-meta kicker">
+                {movie.data.year} · {formatGenres(movie.data.genres)}
+              </p>
+              <h3 class="featured-title">{movie.data.title}</h3>
+              {movie.data.originalTitle && <p class="featured-original">{movie.data.originalTitle}</p>}
+              <p class="featured-rec">{movie.data.recommendation}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .featured {
+    margin-bottom: 4.5rem;
+  }
+
+  .section-head {
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .section-title {
+    font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+    line-height: 1.25;
+  }
+
+  .section-sub {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .featured-card {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .featured-poster {
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    transition: border-color 0.25s var(--ease-editorial);
+  }
+
+  .featured-card:hover .featured-poster {
+    border-color: var(--color-ink-soft);
+  }
+
+  .featured-body {
+    min-width: 0;
+    padding-top: 0.25rem;
+  }
+
+  .featured-meta {
+    color: var(--color-muted);
+  }
+
+  .featured-title {
+    margin-top: 0.55rem;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .featured-card:hover .featured-title {
+    color: var(--color-accent);
+  }
+
+  .featured-original {
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: var(--color-muted);
+  }
+
+  .featured-rec {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--color-ink-soft);
+  }
+
+  @media (min-width: 900px) {
+    .featured-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+
+    .featured-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .featured-poster {
+      max-width: 15rem;
+    }
+  }
+</style>

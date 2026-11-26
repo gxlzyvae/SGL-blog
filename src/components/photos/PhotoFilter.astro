@@ -1,0 +1,189 @@
+---
+/**
+ * 照片筛选：分类单选 + 标签多选 + 清除
+ */
+import type { PhotoCategoryKey } from '@/config/photos';
+
+interface Props {
+  categories: { key: PhotoCategoryKey; name: string; count: number }[];
+  tags: { name: string; count: number }[];
+  total: number;
+}
+
+const { categories, tags, total } = Astro.props;
+---
+
+<form class="photo-filter" data-photo-filter onsubmit="return false">
+  <div class="filter-row">
+    <span class="filter-label kicker">分类</span>
+    <div class="chips" role="group" aria-label="按分类筛选">
+      <button type="button" class="chip is-active" data-photo-category="all" aria-pressed="true">
+        全部
+        <span class="chip-count">{total}</span>
+      </button>
+      {
+        categories.map((category) => (
+          <button
+            type="button"
+            class="chip"
+            data-photo-category={category.key}
+            aria-pressed="false"
+            data-empty={category.count === 0 ? 'true' : undefined}
+          >
+            {category.name}
+            <span class="chip-count">{category.count}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <span class="filter-label kicker">标签</span>
+    <div class="chips" role="group" aria-label="按标签筛选">
+      {
+        tags.map((tag) => (
+          <button type="button" class="chip chip-tag" data-photo-tag={tag.name} aria-pressed="false">
+            {tag.name}
+            {tag.count > 1 && <span class="chip-count">{tag.count}</span>}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="filter-row filter-actions">
+    <p class="filter-status" data-photos-status aria-live="polite">
+      共 {total} 张
+    </p>
+    <button type="button" class="filter-reset" data-photos-reset hidden>清除筛选</button>
+  </div>
+</form>
+
+<style>
+  .photo-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+  }
+
+  .filter-label {
+    flex: none;
+    width: 2.5rem;
+    padding-top: 0.15rem;
+    color: var(--color-muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial),
+      background-color 0.2s var(--ease-editorial);
+  }
+
+  .chip:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink-soft);
+  }
+
+  .chip.is-active {
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .chip[data-empty='true'] {
+    opacity: 0.55;
+  }
+
+  .chip-count {
+    font-size: 0.625rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip.is-active .chip-count {
+    color: var(--color-paper);
+    opacity: 0.7;
+  }
+
+  .chip-tag {
+    font-size: 0.6875rem;
+    padding: 0.1rem 0.5rem;
+  }
+
+  .filter-actions {
+    align-items: center;
+    margin-top: 0.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .filter-status {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter-reset {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    cursor: pointer;
+    border-bottom: 1px solid var(--color-rule);
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .filter-reset:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    .filter-row {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .filter-label {
+      width: auto;
+    }
+
+    .filter-reset {
+      margin-left: 0;
+    }
+  }
+</style>

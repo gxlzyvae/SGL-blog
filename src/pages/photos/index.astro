@@ -1,0 +1,210 @@
+---
+/**
+ * 照片墙：瀑布流 + 分类/标签筛选 + 浏览层
+ * 照片信息全部来自 src/config/photos.ts
+ */
+import PhotoFilter from '@/components/photos/PhotoFilter.astro';
+import PhotoGrid from '@/components/photos/PhotoGrid.astro';
+import PhotoLightbox from '@/components/photos/PhotoLightbox.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { collectCategoryStats, collectPhotoTagStats, photos } from '@/config/photos';
+
+const categories = collectCategoryStats();
+const tags = collectPhotoTagStats();
+const placeholderCount = photos.filter((photo) => photo.placeholder).length;
+
+const description = '照片墙：以照片，收藏时光。生活中的一些瞬间，值得被认真保存。';
+---
+
+<PageLayout
+  title="照片墙"
+  description={description}
+  eyebrow="Photo Wall / 照片墙"
+  lead="以照片，收藏时光。生活中的一些瞬间，值得被认真保存。"
+>
+  <section class="photos" data-photos-index aria-label="照片墙">
+    {
+      placeholderCount > 0 && (
+        <p class="photos-note">
+          以下 {placeholderCount} 张为程序生成的占位图，用于演示瀑布流与浏览层；换成自己的照片后可以删掉这段说明。
+        </p>
+      )
+    }
+
+    <PhotoFilter categories={categories} tags={tags} total={photos.length} />
+
+    <PhotoGrid photos={photos} />
+
+    <div class="empty" data-photos-empty hidden>
+      <p class="empty-title">没有匹配的照片</p>
+      <p class="empty-hint">换一个分类或标签，或者清除筛选重新看看。</p>
+      <button type="button" class="btn" data-photos-reset-empty>清除筛选</button>
+    </div>
+  </section>
+
+  <PhotoLightbox />
+</PageLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-photos-index]');
+
+  if (root) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-photo]')];
+    const categoryButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-photo-category]')];
+    const tagButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-photo-tag]')];
+    const statusEl = root.querySelector<HTMLElement>('[data-photos-status]');
+    const resetButton = root.querySelector<HTMLButtonElement>('[data-photos-reset]');
+    const resetEmptyButton = root.querySelector<HTMLButtonElement>('[data-photos-reset-empty]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-photos-empty]');
+
+    const activeTags = new Set<string>();
+    let activeCategory = 'all';
+
+    const categoryChips = new Map(
+      categoryButtons.map((button) => [button.dataset.photoCategory ?? '', button]),
+    );
+    const tagChips = new Map(tagButtons.map((button) => [button.dataset.photoTag ?? '', button]));
+
+    const readUrl = (): void => {
+      const params = new URLSearchParams(window.location.search);
+
+      const category = params.get('category');
+      if (category && categoryChips.has(category)) activeCategory = category;
+
+      for (const tag of params.get('tag')?.split(',').filter(Boolean) ?? []) {
+        if (tagChips.has(tag)) activeTags.add(tag);
+      }
+    };
+
+    const writeUrl = (): void => {
+      const params = new URLSearchParams();
+      if (activeCategory !== 'all') params.set('category', activeCategory);
+      if (activeTags.size > 0) params.set('tag', [...activeTags].join(','));
+
+      const search = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search ? `?${search}` : ''}`,
+      );
+    };
+
+    const matches = (element: HTMLElement): boolean => {
+      if (activeCategory !== 'all' && element.dataset.category !== activeCategory) return false;
+
+      if (activeTags.size > 0) {
+        const tags = (element.dataset.tags ?? '').split('|');
+        if (!tags.some((tag) => activeTags.has(tag))) return false;
+      }
+
+      return true;
+    };
+
+    const apply = (): void => {
+      let matched = 0;
+
+      for (const item of items) {
+        const hit = matches(item);
+        item.hidden = !hit;
+        if (hit) matched += 1;
+      }
+
+      const hasFilter = activeCategory !== 'all' || activeTags.size > 0;
+
+      if (statusEl) {
+        statusEl.textContent = hasFilter
+          ? `筛选结果 ${matched} 张 · 共 ${items.length} 张`
+          : `共 ${items.length} 张`;
+      }
+
+      if (emptyEl) emptyEl.hidden = matched !== 0;
+      if (resetButton) resetButton.hidden = !hasFilter;
+
+      for (const [key, button] of categoryChips) {
+        const active = key === activeCategory;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+
+      for (const [key, button] of tagChips) {
+        const active = activeTags.has(key);
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+    };
+
+    const reset = (): void => {
+      activeCategory = 'all';
+      activeTags.clear();
+      writeUrl();
+      apply();
+    };
+
+    for (const [key, button] of categoryChips) {
+      button.addEventListener('click', () => {
+        if (key === 'all') activeCategory = 'all';
+        else activeCategory = activeCategory === key ? 'all' : key;
+
+        writeUrl();
+        apply();
+      });
+    }
+
+    for (const [key, button] of tagChips) {
+      button.addEventListener('click', () => {
+        if (activeTags.has(key)) activeTags.delete(key);
+        else activeTags.add(key);
+
+        writeUrl();
+        apply();
+      });
+    }
+
+    resetButton?.addEventListener('click', reset);
+    resetEmptyButton?.addEventListener('click', reset);
+
+    readUrl();
+    apply();
+  }
+</script>
+
+<style>
+  .photos-note {
+    max-width: 46rem;
+    margin-bottom: 2.25rem;
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--color-rule);
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .photos-note code {
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+  }
+
+  .empty {
+    margin-top: 2rem;
+    padding-block: 4rem;
+    border-top: 1px solid var(--color-rule);
+    text-align: center;
+  }
+
+  .empty-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--color-ink);
+  }
+
+  .empty-hint {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .empty .btn {
+    margin-top: 1.5rem;
+  }
+</style>

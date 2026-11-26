@@ -1,0 +1,141 @@
+---
+/**
+ * 图片放大：把正文里的图片放进原生 <dialog> 查看
+ */
+---
+
+<dialog class="image-zoom" data-image-zoom aria-label="放大查看图片">
+  <button type="button" class="image-zoom-close" data-zoom-close aria-label="关闭图片预览">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+      ></path>
+    </svg>
+  </button>
+  <figure class="image-zoom-figure">
+    <img data-zoom-image src="" alt="" />
+    <figcaption data-zoom-caption></figcaption>
+  </figure>
+</dialog>
+
+<style>
+  .image-zoom {
+    max-width: min(96vw, 1400px);
+    max-height: 94vh;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .image-zoom::backdrop {
+    background-color: rgb(20 18 16 / 0.82);
+    backdrop-filter: blur(4px);
+  }
+
+  .image-zoom-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .image-zoom img {
+    max-width: 100%;
+    max-height: 84vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    background-color: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    cursor: zoom-out;
+  }
+
+  .image-zoom figcaption {
+    font-size: 0.8125rem;
+    color: color-mix(in oklab, var(--color-paper) 82%, transparent);
+    text-align: center;
+  }
+
+  .image-zoom-close {
+    position: absolute;
+    top: -2.75rem;
+    right: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f8f7f4;
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    transition: background-color 0.2s var(--ease-editorial);
+  }
+
+  .image-zoom-close:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+
+  .image-zoom-close svg {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-image-zoom]');
+  const zoomImage = dialog?.querySelector<HTMLImageElement>('[data-zoom-image]');
+  const caption = dialog?.querySelector<HTMLElement>('[data-zoom-caption]');
+
+  if (dialog && zoomImage) {
+    const images = [...document.querySelectorAll<HTMLImageElement>('.prose img')];
+
+    images.forEach((image) => {
+      image.setAttribute('tabindex', '0');
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-label', `${image.alt || '文章图片'}（点击放大）`);
+
+      const open = () => {
+        zoomImage.src = image.currentSrc || image.src;
+        zoomImage.alt = image.alt;
+        if (caption) {
+          caption.textContent = image.alt;
+          caption.hidden = !image.alt;
+        }
+        dialog.showModal();
+        dialog.querySelector<HTMLElement>('[data-zoom-close]')?.focus();
+      };
+
+      image.addEventListener('click', open);
+      image.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      });
+    });
+
+    const close = () => {
+      dialog.close();
+    };
+
+    dialog.querySelector('[data-zoom-close]')?.addEventListener('click', close);
+    zoomImage.addEventListener('click', close);
+
+    // 点击遮罩区域关闭（dialog 自身即遮罩层）
+    dialog.addEventListener('click', (event) => {
+      const rect = dialog.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+      if (!inside) close();
+    });
+
+    dialog.addEventListener('close', () => {
+      zoomImage.removeAttribute('src');
+    });
+  }
+</script>

@@ -1,0 +1,114 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+---
+
+<BaseLayout title="页面不存在" description="你访问的页面不存在，可能已经被移动或删除。" noindex>
+  <div class="container-page notfound">
+    <div class="notfound-grid">
+      <div class="notfound-main">
+        <p class="kicker">Error 404</p>
+        <p class="notfound-code" aria-hidden="true">404</p>
+        <h1 class="notfound-title">这一页没有底</h1>
+        <p class="notfound-desc">
+          你访问的地址不存在，可能是一个笔误，也可能是我把文章挪到了别处。下面有几个还能去的地方。
+        </p>
+
+        <div class="notfound-actions">
+          <a class="btn" href="/">回到首页</a>
+          <a class="btn btn-ghost" href="/blog/">浏览全部文章</a>
+        </div>
+      </div>
+
+      <aside class="notfound-aside">
+        <p class="kicker">还可以去</p>
+        <ul>
+          <li><a href="/archives/">按时间归档 <span aria-hidden="true">→</span></a></li>
+          <li><a href="/categories/">按分类浏览 <span aria-hidden="true">→</span></a></li>
+          <li><a href="/search/">搜索文章 <span aria-hidden="true">→</span></a></li>
+          <li><a href={siteConfig.rssPath}>RSS 订阅 <span aria-hidden="true">→</span></a></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: 5rem 6rem;
+  }
+
+  .notfound-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    border-top: 1px solid var(--color-ink);
+    padding-top: 2.5rem;
+  }
+
+  .notfound-code {
+    margin-top: 1.5rem;
+    font-family: var(--font-serif);
+    font-size: clamp(5rem, 18vw, 11rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: var(--color-rule);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .notfound-title {
+    margin-top: 1rem;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .notfound-desc {
+    max-width: 34rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--color-muted);
+  }
+
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .notfound-aside ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .notfound-aside li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .notfound-aside a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.8rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-soft);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .notfound-aside a:hover {
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 1024px) {
+    .notfound-grid {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: 5rem;
+      padding-top: 3.5rem;
+    }
+  }
+</style>

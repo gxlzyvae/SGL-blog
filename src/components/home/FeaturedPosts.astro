@@ -1,0 +1,66 @@
+---
+/**
+ * 首页精选文章：一篇主推 + 两篇次要，杂志式不对称布局
+ */
+import SectionTitle from '@/components/common/SectionTitle.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import type { BlogPost } from '@/utils/blog';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+const [main, ...rest] = posts;
+const sidePosts = rest.slice(0, 2);
+---
+
+{
+  main && (
+    <section class="featured" aria-labelledby="featured-title">
+      <SectionTitle eyebrow="精选 / Featured" title="本期推荐" id="featured-title" />
+
+      <div class:list={['featured-grid', sidePosts.length > 0 && 'has-side']}>
+        <PostCard post={main} variant="main" priority featuredBadge />
+
+        {sidePosts.length > 0 && (
+          <div class="featured-side">
+            <p class="kicker side-heading">Also in this issue</p>
+            {sidePosts.map((post) => (
+              <PostCard post={post} variant="side" />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .featured {
+    padding-block: 4.5rem 1rem;
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .side-heading {
+    margin-bottom: 0.25rem;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .featured-grid.has-side {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+      gap: 3.5rem;
+    }
+
+    .featured-side {
+      padding-left: 3.5rem;
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+</style>

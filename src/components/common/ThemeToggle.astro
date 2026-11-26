@@ -1,0 +1,133 @@
+---
+/**
+ * 深色模式切换按钮
+ * ---------------------------------------------------------------
+ * - 图标由 CSS 根据 <html class="dark"> 切换，多个实例自然保持同步
+ * - 点击写入 localStorage，刷新后由 BaseLayout 的内联脚本恢复
+ */
+interface Props {
+  /** 紧凑样式，用于移动端菜单等场景 */
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['theme-toggle', compact && 'theme-toggle-compact']}
+  data-theme-toggle
+  aria-label="切换到深色模式"
+  aria-pressed="false"
+  title="切换深色模式"
+>
+  <!-- 浅色模式显示月亮（点击进入深色） -->
+  <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linejoin="round"></path>
+  </svg>
+  <!-- 深色模式显示太阳（点击回到浅色） -->
+  <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+    <path
+      d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"></path>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--color-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .theme-toggle:hover {
+    color: var(--color-ink);
+    border-color: var(--color-rule);
+  }
+
+  .theme-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    display: none;
+  }
+
+  /* 浅色：显示月亮 */
+  :global(html:not(.dark)) .theme-icon-moon {
+    display: block;
+  }
+
+  /* 深色：显示太阳 */
+  :global(html.dark) .theme-icon-sun {
+    display: block;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const STORAGE_KEY = 'theme';
+
+  function syncThemeUi(): void {
+    const isDark = root.classList.contains('dark');
+    const label = isDark ? '切换到浅色模式' : '切换到深色模式';
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(isDark));
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+    });
+    // 同步移动端浏览器地址栏配色
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = isDark ? '#151412' : '#F8F7F4';
+    });
+  }
+
+  function applyTheme(theme: 'light' | 'dark'): void {
+    root.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      /* 忽略隐私模式下的存储异常 */
+    }
+    syncThemeUi();
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    const button = target?.closest<HTMLElement>('[data-theme-toggle]');
+    if (!button) return;
+    applyTheme(root.classList.contains('dark') ? 'light' : 'dark');
+  });
+
+  // 首次加载时同步 aria 状态
+  syncThemeUi();
+
+  // 用户没有手动选择过时，跟随系统变化
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  media.addEventListener('change', (event) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      /* noop */
+    }
+    if (stored) return;
+    root.classList.toggle('dark', event.matches);
+    syncThemeUi();
+  });
+</script>

@@ -1,0 +1,59 @@
+---
+import CategoryGrid from '@/components/home/CategoryGrid.astro';
+import FeaturedPosts from '@/components/home/FeaturedPosts.astro';
+import Hero from '@/components/home/Hero.astro';
+import LatestPosts from '@/components/home/LatestPosts.astro';
+import { siteConfig, profile } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCategoryStats, getFeaturedPosts, getLatestPosts, getPosts } from '@/utils/blog';
+import { formatDot } from '@/utils/date';
+
+const posts = await getPosts();
+const featured = await getFeaturedPosts(3);
+const featuredIds = featured.map((post) => post.id);
+const latest = await getLatestPosts(4, featuredIds);
+const categoryStats = await getCategoryStats();
+
+const latestDate = posts[0] ? formatDot(posts[0].data.pubDate) : '—';
+
+const site = Astro.site ?? new URL(siteConfig.url);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#website', site).href,
+      url: site.href,
+      name: siteConfig.name,
+      description: siteConfig.description,
+      inLanguage: siteConfig.lang,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: new URL('/search/?q={search_term_string}', site).href,
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'Person',
+      '@id': new URL('/about/#person', site).href,
+      name: profile.name,
+      description: siteConfig.aboutIntro,
+      url: new URL('/about/', site).href,
+      sameAs: [profile.github].filter(Boolean),
+    },
+  ],
+};
+---
+
+<BaseLayout title={siteConfig.name} description={siteConfig.description} jsonLd={jsonLd}>
+  <Hero postCount={posts.length} categoryCount={categoryStats.length} latestDate={latestDate} />
+
+  <div class="container-page">
+    <FeaturedPosts posts={featured} />
+    <LatestPosts posts={latest} />
+    <CategoryGrid categories={categoryStats} />
+  </div>
+</BaseLayout>

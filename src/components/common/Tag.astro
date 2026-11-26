@@ -1,0 +1,36 @@
+---
+/**
+ * 标签胶囊：指向 /blog/ 的标签筛选视图
+ */
+interface Props {
+  name: string;
+  count?: number;
+  /** 是否作为静态文本（不生成链接） */
+  as?: 'link' | 'static';
+}
+
+const { name, count, as = 'link' } = Astro.props;
+const href = `/blog/?tag=${encodeURIComponent(name)}`;
+---
+
+{
+  as === 'link' ? (
+    <a class="tag-pill" href={href} rel="tag">
+      {name}
+      {typeof count === 'number' && <span class="tag-count">{count}</span>}
+    </a>
+  ) : (
+    <span class="tag-pill">
+      {name}
+      {typeof count === 'number' && <span class="tag-count">{count}</span>}
+    </span>
+  )
+}
+
+<style>
+  .tag-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+    opacity: 0.8;
+  }
+</style>

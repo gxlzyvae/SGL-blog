@@ -1,0 +1,84 @@
+---
+/**
+ * 首页最新文章：索引式行列表
+ */
+import SectionTitle from '@/components/common/SectionTitle.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import type { BlogPost } from '@/utils/blog';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <section class="latest" aria-labelledby="latest-title">
+      <SectionTitle eyebrow="最新 / Latest" title="最近写了什么" href="/blog/" linkLabel="全部文章" id="latest-title" />
+
+      <div class="latest-list">
+        {posts.map((post) => (
+          <PostCard post={post} variant="row" />
+        ))}
+      </div>
+
+      <div class="latest-footer">
+        <a class="latest-more" href="/blog/">
+          查看全部文章
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M5 12h13M13 6l6 6-6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .latest {
+    padding-block: 4.5rem 1rem;
+  }
+
+  .latest-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 1.75rem;
+  }
+
+  .latest-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+    padding-bottom: 0.25rem;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .latest-more:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .latest-more svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    transition: translate 0.2s var(--ease-editorial);
+  }
+
+  .latest-more:hover svg {
+    translate: 3px 0;
+  }
+</style>

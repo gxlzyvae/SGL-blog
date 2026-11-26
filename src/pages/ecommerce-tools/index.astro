@@ -1,0 +1,156 @@
+---
+/**
+ * 电商工具导航页：/ecommerce-tools/
+ * 所有工具平铺陈列，支持按名称 / 功能搜索。
+ */
+import ToolCard from '@/components/ecommerce-tools/ToolCard.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { ecommerceTools, readyToolCount } from '@/config/ecommerce-tools';
+
+const total = ecommerceTools.length;
+
+const description = '电商实用工具：利润与定价计算、折扣与佣金、平台费用与汇率换算，打开就能用。';
+---
+
+<PageLayout
+  title="跨境电商实用工具"
+  description={description}
+  eyebrow="电商工具"
+  lead="实用工具，让电商运营更简单。"
+>
+  <div class="tools-index" data-tools-index data-ready-count={readyToolCount}>
+    <label class="tools-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+        <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <input
+        type="search"
+        data-tools-search
+        placeholder="搜索你需要的工具…"
+        aria-label="搜索电商工具"
+        autocomplete="off"
+      />
+    </label>
+
+    <p class="tools-status" data-tools-status aria-live="polite">
+      共 {total} 个工具 · {readyToolCount} 个可用
+    </p>
+
+    <div class="tool-grid">
+      {ecommerceTools.map((tool) => <ToolCard tool={tool} />)}
+    </div>
+
+    <p class="tools-empty" data-tools-empty hidden>没有找到匹配的工具，换个关键词，或者清空搜索再看看。</p>
+  </div>
+</PageLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tools-index]');
+
+  if (root) {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-tool]')];
+    const input = root.querySelector<HTMLInputElement>('[data-tools-search]');
+    const status = root.querySelector<HTMLElement>('[data-tools-status]');
+    const empty = root.querySelector<HTMLElement>('[data-tools-empty]');
+
+    const total = cards.length;
+    const ready = Number(root.dataset.readyCount ?? 0);
+
+    const apply = () => {
+      const query = (input?.value ?? '').trim().toLowerCase();
+      let matched = 0;
+
+      for (const card of cards) {
+        const hit = query === '' || (card.dataset.search ?? '').includes(query);
+        card.hidden = !hit;
+        if (hit) matched += 1;
+      }
+
+      if (status) {
+        status.textContent =
+          query === '' ? `共 ${total} 个工具 · ${ready} 个可用` : `找到 ${matched} 个工具 · 共 ${total} 个`;
+      }
+
+      if (empty) empty.hidden = matched !== 0;
+    };
+
+    input?.addEventListener('input', apply);
+    apply();
+  }
+</script>
+
+<style>
+  .tools-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 26rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-muted);
+    transition: border-color 0.2s var(--ease-editorial);
+  }
+
+  .tools-search:focus-within {
+    border-color: var(--color-ink);
+  }
+
+  .tools-search svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+  }
+
+  .tools-search input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  .tools-search input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .tools-status {
+    margin-top: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 2.25rem;
+  }
+
+  .tools-empty {
+    margin-top: 3rem;
+    padding-block: 3.5rem;
+    border-top: 1px solid var(--color-rule);
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 600px) {
+    .tool-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tool-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

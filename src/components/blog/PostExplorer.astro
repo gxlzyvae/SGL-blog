@@ -1,0 +1,412 @@
+---
+/**
+ * 文章浏览器：分类 / 标签筛选 + 加载更多
+ * ---------------------------------------------------------------
+ * 所有文章都在服务端渲染出来（无 JS 时全部可见），JS 只负责筛选与分批展示。
+ * 筛选状态同步到 URL（?category=tech&tag=Astro），可以直接分享。
+ */
+import PostCard from '@/components/blog/PostCard.astro';
+import { categoryMap } from '@/config/categories';
+import type { CategoryStat, BlogPost, TagStat } from '@/utils/blog';
+
+interface Props {
+  posts: BlogPost[];
+  categories: CategoryStat[];
+  tags: TagStat[];
+  /** 每次展示的文章数量 */
+  pageSize: number;
+}
+
+const { posts, categories, tags, pageSize } = Astro.props;
+---
+
+<div class="explorer" data-explorer data-page-size={pageSize}>
+  <div class="filter-bar">
+    <div class="filter-group" role="group" aria-label="按分类筛选">
+      <span class="kicker filter-label">分类</span>
+      <div class="filter-chips">
+        <button type="button" class="filter-chip is-active" data-filter-category="all" aria-pressed="true">
+          全部
+        </button>
+        {
+          categories.map(({ meta, count }) => (
+            <button
+              type="button"
+              class="filter-chip"
+              data-filter-category={meta.slug}
+              aria-pressed="false"
+            >
+              {meta.name}
+              <span class="chip-count">{count}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="filter-group" role="group" aria-label="按标签筛选">
+      <span class="kicker filter-label">标签</span>
+      <div class="filter-chips filter-chips-tags">
+        <button type="button" class="filter-chip is-active" data-filter-tag="all" aria-pressed="true">
+          全部
+        </button>
+        {
+          tags.map((tag) => (
+            <button type="button" class="filter-chip" data-filter-tag={tag.name} aria-pressed="false">
+              {tag.name}
+              <span class="chip-count">{tag.count}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="result-bar">
+    <p class="result-count" aria-live="polite" data-result-count>
+      共 {posts.length} 篇文章
+    </p>
+    <button type="button" class="reset-button" data-reset hidden>清除筛选</button>
+  </div>
+
+  <ul class="post-grid" data-post-grid>
+    {
+      posts.map((post) => (
+        <li
+          class="post-grid-item"
+          data-post-item
+          data-category={categoryMap[post.data.category]?.slug ?? ''}
+          data-tags={JSON.stringify(post.data.tags)}
+          data-published={post.data.pubDate.getTime()}
+        >
+          <PostCard post={post} variant="grid" />
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="empty-state" data-empty-state hidden>
+    <p class="empty-title">没有符合条件的文章</p>
+    <p class="empty-desc">换一个分类或标签试试，或者清除当前筛选。</p>
+    <button type="button" class="btn btn-ghost" data-reset>清除筛选</button>
+  </div>
+
+  <div class="load-more-wrap">
+    <button type="button" class="btn btn-ghost load-more" data-load-more hidden>
+      加载更多
+      <span data-load-more-count></span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .filter-bar {
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .filter-group {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  .filter-label {
+    padding-top: 0.45rem;
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.7rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+    background-color: transparent;
+    border: 1px solid var(--color-rule);
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial),
+      background-color 0.2s var(--ease-editorial);
+  }
+
+  .filter-chip:hover {
+    color: var(--color-ink);
+    border-color: var(--color-muted);
+  }
+
+  .filter-chip.is-active {
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .chip-count {
+    font-size: 0.6875rem;
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .result-count {
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reset-button {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0 0 0.15rem;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .reset-button:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .post-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.75rem 2.5rem;
+  }
+
+  .post-grid-item[hidden] {
+    display: none !important;
+  }
+
+  .empty-state {
+    padding: 4rem 1rem;
+    text-align: center;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .empty-title {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    color: var(--color-ink);
+  }
+
+  .empty-desc {
+    margin: 0.5rem 0 1.5rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .load-more-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: 3rem;
+  }
+
+  .load-more[hidden] {
+    display: none;
+  }
+
+  .load-more {
+    min-width: 12rem;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .post-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .post-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  interface ExplorerState {
+    category: string;
+    tag: string;
+    visible: number;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-explorer]');
+
+  if (root) {
+    const pageSize = Number(root.dataset.pageSize) || 6;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-post-item]')];
+    const categoryButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-category]')];
+    const tagButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-tag]')];
+    const countLabel = root.querySelector<HTMLElement>('[data-result-count]');
+    const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
+    const loadMore = root.querySelector<HTMLButtonElement>('[data-load-more]');
+    const loadMoreCount = root.querySelector<HTMLElement>('[data-load-more-count]');
+    const resetButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-reset]')];
+
+    const parsed = items.map((element) => {
+      let tags: string[] = [];
+      try {
+        const raw = element.dataset.tags ?? '[]';
+        const value: unknown = JSON.parse(raw);
+        if (Array.isArray(value)) {
+          tags = value.filter((tag): tag is string => typeof tag === 'string');
+        }
+      } catch {
+        tags = [];
+      }
+      return {
+        element,
+        category: element.dataset.category ?? '',
+        tags,
+      };
+    });
+
+    const state: ExplorerState = {
+      category: 'all',
+      tag: 'all',
+      visible: pageSize,
+    };
+
+    const matches = (item: (typeof parsed)[number]): boolean => {
+      if (state.category !== 'all' && item.category !== state.category) return false;
+      if (state.tag !== 'all' && !item.tags.includes(state.tag)) return false;
+      return true;
+    };
+
+    const syncUrl = (): void => {
+      const params = new URLSearchParams(window.location.search);
+      if (state.category !== 'all') params.set('category', state.category);
+      else params.delete('category');
+      if (state.tag !== 'all') params.set('tag', state.tag);
+      else params.delete('tag');
+
+      const query = params.toString();
+      const next = `${window.location.pathname}${query ? `?${query}` : ''}`;
+      window.history.replaceState(null, '', next);
+    };
+
+    const render = (): void => {
+      const filtered = parsed.filter(matches);
+
+      filtered.forEach((item, index) => {
+        item.element.hidden = index >= state.visible;
+      });
+
+      for (const item of parsed) {
+        if (!filtered.includes(item)) item.element.hidden = true;
+      }
+
+      if (countLabel) {
+        countLabel.textContent = `共 ${filtered.length} 篇文章`;
+      }
+
+      if (emptyState) emptyState.hidden = filtered.length > 0;
+
+      const remaining = filtered.length - state.visible;
+      if (loadMore) {
+        loadMore.hidden = remaining <= 0;
+        if (loadMoreCount) {
+          loadMoreCount.textContent = remaining > 0 ? `（还有 ${remaining} 篇）` : '';
+        }
+      }
+
+      const isFiltered = state.category !== 'all' || state.tag !== 'all';
+      for (const button of resetButtons) button.hidden = !isFiltered;
+
+      for (const button of categoryButtons) {
+        const active = (button.dataset.filterCategory ?? 'all') === state.category;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+
+      for (const button of tagButtons) {
+        const active = (button.dataset.filterTag ?? 'all') === state.tag;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+    };
+
+    const setCategory = (value: string): void => {
+      state.category = value;
+      state.visible = pageSize;
+      syncUrl();
+      render();
+    };
+
+    const setTag = (value: string): void => {
+      state.tag = value;
+      state.visible = pageSize;
+      syncUrl();
+      render();
+    };
+
+    for (const button of categoryButtons) {
+      button.addEventListener('click', () => {
+        const value = button.dataset.filterCategory ?? 'all';
+        setCategory(state.category === value && value !== 'all' ? 'all' : value);
+      });
+    }
+
+    for (const button of tagButtons) {
+      button.addEventListener('click', () => {
+        const value = button.dataset.filterTag ?? 'all';
+        setTag(state.tag === value && value !== 'all' ? 'all' : value);
+      });
+    }
+
+    for (const button of resetButtons) {
+      button.addEventListener('click', () => {
+        state.category = 'all';
+        state.tag = 'all';
+        state.visible = pageSize;
+        syncUrl();
+        render();
+      });
+    }
+
+    loadMore?.addEventListener('click', () => {
+      state.visible += pageSize;
+      render();
+    });
+
+    // 初始状态从 URL 读取
+    const params = new URLSearchParams(window.location.search);
+    const categoryParam = params.get('category');
+    const tagParam = params.get('tag');
+
+    if (categoryParam && categoryButtons.some((b) => b.dataset.filterCategory === categoryParam)) {
+      state.category = categoryParam;
+    }
+    if (tagParam && tagButtons.some((b) => b.dataset.filterTag === tagParam)) {
+      state.tag = tagParam;
+    }
+
+    render();
+  }
+</script>

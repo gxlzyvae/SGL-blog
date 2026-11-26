@@ -1,0 +1,111 @@
+---
+/**
+ * 侧栏：内容分类（名称 + 篇数 + 占比 + 细进度条）
+ */
+import SidebarSection from './SidebarSection.astro';
+import { categoryUrl } from '@/config/categories';
+import type { CategoryShare } from '@/utils/blog-stats';
+
+interface Props {
+  shares: CategoryShare[];
+}
+
+const { shares } = Astro.props;
+---
+
+<SidebarSection title="内容分类" titleEn="Categories">
+  {
+    shares.length > 0 ? (
+      <ul class="cat-list">
+        {shares.map((cat) => (
+          <li>
+            <a href={categoryUrl(cat.name)}>
+              <span class="cat-row">
+                <span class="cat-name">{cat.name}</span>
+                <span class="cat-count">
+                  {cat.count} 篇<em class="cat-percent">{cat.percent}%</em>
+                </span>
+              </span>
+              <span class="cat-bar" aria-hidden="true">
+                <span
+                  class="cat-bar-fill"
+                  style={`width:${Math.max(cat.percent, cat.count > 0 ? 4 : 0)}%`}
+                />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="side-empty">还没有分类。</p>
+    )
+  }
+</SidebarSection>
+
+<style>
+  .cat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .cat-list a {
+    display: block;
+  }
+
+  .cat-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .cat-name {
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .cat-list a:hover .cat-name {
+    color: var(--color-accent);
+  }
+
+  .cat-count {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cat-percent {
+    margin-left: 0.35rem;
+    font-style: normal;
+    color: var(--color-ink-soft);
+  }
+
+  .cat-bar {
+    display: block;
+    height: 2px;
+    margin-top: 0.35rem;
+    background-color: var(--color-rule);
+    overflow: hidden;
+  }
+
+  .cat-bar-fill {
+    display: block;
+    height: 100%;
+    background-color: var(--color-accent);
+    opacity: 0.7;
+    transition:
+      width 0.4s var(--ease-editorial),
+      opacity 0.2s var(--ease-editorial);
+  }
+
+  .cat-list a:hover .cat-bar-fill {
+    opacity: 1;
+  }
+</style>

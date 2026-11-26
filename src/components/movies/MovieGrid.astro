@@ -1,0 +1,44 @@
+---
+/**
+ * 全部电影网格：桌面 5 列 / 1024 起 4 列 / 平板 3 列 / 手机 2 列
+ */
+import MovieCard from '@/components/movies/MovieCard.astro';
+import type { MovieEntry } from '@/utils/movies';
+
+interface Props {
+  movies: MovieEntry[];
+}
+
+const { movies } = Astro.props;
+---
+
+<div class="movie-grid">
+  {movies.map((movie) => <MovieCard movie={movie} />)}
+</div>
+
+<style>
+  .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .movie-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .movie-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .movie-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+</style>

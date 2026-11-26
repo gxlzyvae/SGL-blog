@@ -1,0 +1,52 @@
+---
+/**
+ * 侧栏小节容器：统一标题样式（中文 + 英文小字 + 细分隔线）
+ */
+interface Props {
+  title: string;
+  titleEn: string;
+}
+
+const { title, titleEn } = Astro.props;
+---
+
+<section class="side-section">
+  <h2 class="side-heading">
+    <span class="side-heading-cn">{title}</span>
+    <span class="side-heading-en">{titleEn}</span>
+  </h2>
+  <div class="side-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .side-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .side-heading-cn {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .side-heading-en {
+    font-family: var(--font-sans);
+    font-size: 0.5625rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

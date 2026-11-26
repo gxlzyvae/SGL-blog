@@ -1,0 +1,360 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { currentProjects, interests, siteConfig, profile, toolStack } from '@/config/site';
+
+const description = `关于 ${siteConfig.name}：这个博客写什么、我在关注什么、正在做哪些项目，以及怎么联系我。`;
+
+const contacts: { label: string; href: string; external?: boolean }[] = [];
+
+if (profile.github.trim()) {
+  contacts.push({ label: 'GitHub', href: profile.github.trim(), external: true });
+}
+if (profile.email.trim()) {
+  contacts.push({ label: '邮箱', href: `mailto:${profile.email.trim()}` });
+}
+contacts.push({ label: 'RSS', href: siteConfig.rssPath });
+---
+
+<PageLayout title="关于" description={description} eyebrow="About / 关于" lead={siteConfig.tagline}>
+  <div class="about-layout">
+    <div class="about-main">
+      <p class="about-quote">{siteConfig.aboutIntro}</p>
+
+      <section class="about-section" aria-labelledby="about-blog">
+        <p class="kicker about-section-label">01 / 这个博客</p>
+        <h2 id="about-blog" class="about-section-title">为什么还在写博客</h2>
+        <p>
+          社交平台适合表态，不适合积累。一条想法发出去，第二天就沉底了；而博客里的文章可以放三年，被搜索到，被自己重新读到，然后发现当时想错了。
+        </p>
+        <p>
+          这里不追热点，也不做教程转载。每一篇尽量写清楚三件事：遇到了什么问题、试过哪些方案、为什么最后是这样。写不清的地方，通常说明我还没真的搞懂。
+        </p>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-focus">
+        <p class="kicker about-section-label">02 / 关注</p>
+        <h2 id="about-focus" class="about-section-title">我在关注什么</h2>
+        <dl class="about-interests">
+          {
+            interests.map((item) => (
+              <div class="about-interest">
+                <dt>{item.title}</dt>
+                <dd>{item.description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-projects">
+        <p class="kicker about-section-label">03 / 进行中</p>
+        <h2 id="about-projects" class="about-section-title">正在做的事</h2>
+        <ol class="about-projects">
+          {
+            currentProjects.map((project, index) => (
+              <li class="about-project">
+                <span class="about-project-index">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 class="about-project-title">{project.title}</h3>
+                  <p class="about-project-desc">{project.description}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-contact">
+        <p class="kicker about-section-label">04 / 联系</p>
+        <h2 id="about-contact" class="about-section-title">怎么找到我</h2>
+        <p>
+          写邮件是最好的方式，我基本都会回。也可以在 GitHub 上看看我在做什么。如果是要聊具体问题，附上背景和已经试过的方案，回复会更快。
+        </p>
+        <ul class="about-contacts">
+          {
+            contacts.map((contact) => (
+              <li>
+                <a
+                  href={contact.href}
+                  target={contact.external ? '_blank' : undefined}
+                  rel={contact.external ? 'noopener noreferrer' : undefined}
+                >
+                  {contact.label}
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path
+                      d="M5 12h13M13 6l6 6-6 6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <aside class="about-aside">
+      <div class="about-card">
+        <img
+          class="about-avatar"
+          src={profile.avatar}
+          alt={`${siteConfig.name} 的站点标记`}
+          width="120"
+          height="120"
+        />
+        <p class="about-name">{profile.name}</p>
+        <p class="about-role">{profile.role}</p>
+        <p class="about-location">{profile.location}</p>
+      </div>
+
+      <div class="about-card">
+        <p class="kicker">常用工具</p>
+        <ul class="about-tools">
+          {toolStack.map((tool) => <li>{tool}</li>)}
+        </ul>
+      </div>
+
+      <div class="about-card about-card-note">
+        <p class="kicker">本站</p>
+        <p class="about-note">
+          使用 Astro 构建，内容写在 Markdown 里，没有数据库，也没有后台。托管在 Cloudflare Pages 上。
+        </p>
+        <a class="about-note-link" href="/blog/">看看写了什么 →</a>
+      </div>
+    </aside>
+  </div>
+</PageLayout>
+
+<style>
+  .about-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+  }
+
+  .about-quote {
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+    line-height: 1.7;
+    color: var(--color-ink);
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-wrap: pretty;
+  }
+
+  .about-section {
+    padding-top: 3rem;
+  }
+
+  .about-section-label {
+    margin-bottom: 0.9rem;
+  }
+
+  .about-section-title {
+    font-size: clamp(1.5rem, 2.8vw, 1.9rem);
+    line-height: 1.3;
+    margin-bottom: 1.25rem;
+  }
+
+  .about-section p {
+    max-width: 40rem;
+    color: var(--color-ink-soft);
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+
+  .about-section p + p {
+    margin-top: 1rem;
+  }
+
+  .about-interests {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .about-interest {
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .about-interest dt {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    color: var(--color-ink);
+  }
+
+  .about-interest dd {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+    max-width: 38rem;
+  }
+
+  .about-projects {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .about-project {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .about-project-index {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--color-muted);
+    padding-top: 0.35rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .about-project-title {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .about-project-desc {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .about-contacts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+  }
+
+  .about-contacts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--color-rule);
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .about-contacts a:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .about-contacts svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  .about-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .about-card {
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-card);
+    padding: 1.5rem;
+  }
+
+  .about-avatar {
+    width: 5rem;
+    height: 5rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-paper);
+  }
+
+  .about-name {
+    margin-top: 1rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--color-ink);
+  }
+
+  .about-role {
+    margin-top: 0.2rem;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .about-location {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .about-tools {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+  }
+
+  .about-tools li {
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-rule);
+    padding: 0.1rem 0.5rem;
+  }
+
+  .about-note {
+    margin-top: 0.9rem;
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .about-note-link {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.15rem;
+  }
+
+  .about-note-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  @media (min-width: 1024px) {
+    .about-layout {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .about-aside {
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+    }
+  }
+</style>

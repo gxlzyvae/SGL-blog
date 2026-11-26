@@ -1,0 +1,701 @@
+@import 'tailwindcss';
+
+/* 使用 class 策略的深色模式：<html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   设计变量
+   ============================================================ */
+@theme {
+  /* 字体 */
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC',
+    sans-serif;
+  --font-serif: 'Source Serif 4', 'Source Serif Pro', 'Noto Serif SC', 'Source Han Serif SC',
+    'Songti SC', 'STSong', 'SimSun', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  /* 颜色 */
+  --color-paper: #f8f7f4;
+  --color-paper-deep: #f1efe9;
+  --color-ink: #242424;
+  --color-ink-soft: #3d3b37;
+  --color-muted: #858585;
+  --color-rule: #e5e2dc;
+  --color-accent: #a35d3a;
+  --color-accent-soft: #c98a69;
+  --color-card: #ffffff;
+
+  /* 字号（覆盖 Tailwind 默认，正文默认 17px / 1.8） */
+  --text-xs: 0.72rem;
+  --text-xs--line-height: 1.6;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.7;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.8;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.6;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.35;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.25;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.12;
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 1.05;
+
+  /* 动画 */
+  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* 深色模式：重新定义背景、文字、边框与强调色 */
+.dark {
+  --color-paper: #151412;
+  --color-paper-deep: #1b1a17;
+  --color-ink: #edeae3;
+  --color-ink-soft: #d6d1c7;
+  --color-muted: #9b948a;
+  --color-rule: #302d28;
+  --color-accent: #d08a63;
+  --color-accent-soft: #e0a383;
+  --color-card: #1c1b18;
+
+  color-scheme: dark;
+}
+
+/* ============================================================
+   基础样式
+   ============================================================ */
+@layer base {
+  :root {
+    color-scheme: light;
+    --header-height: 4.25rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    background-image: url('/images/noise.png');
+    background-repeat: repeat;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.8;
+    font-feature-settings:
+      'kern' 1,
+      'liga' 1,
+      'calt' 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100svh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-serif);
+    color: var(--color-ink);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 22%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* 滚动条 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rule) transparent;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* 保证 hidden 属性优先于组件自身的 display 声明 */
+  [hidden] {
+    display: none !important;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* 数字使用等宽字形，Editorial 排版里的日期 / 序号更整齐 */
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ============================================================
+   布局与通用组件类
+   ============================================================ */
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* 正文阅读宽度 720-760px */
+  .container-prose {
+    width: 100%;
+    max-width: 46rem; /* 736px */
+    margin-inline: auto;
+  }
+
+  /* 细分隔线 */
+  .hairline {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* 杂志式小标签：FEATURED / 分类名 */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    line-height: 1.4;
+  }
+
+  .kicker-accent {
+    color: var(--color-accent);
+  }
+
+  /* 带下划线的行内链接 */
+  .link-underline {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    text-decoration-color: color-mix(in oklab, var(--color-accent) 55%, transparent);
+    transition:
+      color 0.2s var(--ease-editorial),
+      text-decoration-color 0.2s var(--ease-editorial);
+  }
+
+  .link-underline:hover {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
+
+  /* 按钮 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.25rem;
+    border: 1px solid var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    transition:
+      background-color 0.2s var(--ease-editorial),
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .btn:hover {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-rule);
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* 标签 / 胶囊 */
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-rule);
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    white-space: nowrap;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial),
+      background-color 0.2s var(--ease-editorial);
+  }
+
+  .tag-pill:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* 图片统一比例容器，避免布局偏移 */
+  .cover-frame {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-paper-deep);
+  }
+
+  .cover-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease-editorial);
+  }
+
+  a:hover .cover-frame img,
+  .group:hover .cover-frame img {
+    transform: scale(1.03);
+  }
+
+  /* 侧栏空状态 */
+  .side-empty {
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  /* 跳转到主内容的无障碍链接 */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: 0.75rem;
+    z-index: 100;
+    translate: 0 -200%;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    padding: 0.6rem 1rem;
+    font-size: 0.875rem;
+    transition: translate 0.2s var(--ease-editorial);
+  }
+
+  .skip-link:focus {
+    translate: 0 0;
+  }
+}
+
+/* ============================================================
+   入场动效（纯 CSS，尊重 reduced-motion）
+   ============================================================ */
+@keyframes editorial-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: editorial-rise 0.7s var(--ease-editorial) both;
+}
+
+@keyframes editorial-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade {
+  animation: editorial-fade 0.6s var(--ease-editorial) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   文章正文排版（.prose）
+   ============================================================ */
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: 1.35em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  scroll-margin-top: calc(var(--header-height) + 2rem);
+  text-wrap: balance;
+}
+
+.prose h2 {
+  margin-top: 2.75em;
+  margin-bottom: 1em;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--color-rule);
+  font-size: 1.625rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.prose h3 {
+  margin-top: 2.2em;
+  margin-bottom: 0.7em;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.prose h4 {
+  margin-top: 1.9em;
+  margin-bottom: 0.6em;
+  font-size: 1.0625rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* 段落只清掉默认的下边距，上间距交给上面的 `* + *` 统一处理
+   （之前写成 margin-block: 0，优先级高于 `* + *`，导致段落之间完全没有间距） */
+.prose p {
+  margin-bottom: 0;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.prose em {
+  font-style: italic;
+}
+
+.prose a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: color-mix(in oklab, var(--color-accent) 60%, transparent);
+  transition:
+    color 0.2s var(--ease-editorial),
+    text-decoration-color 0.2s var(--ease-editorial);
+}
+
+.prose a:hover {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5em;
+  margin-block: 1.2em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  padding-left: 0.35em;
+  margin-block: 0.45em;
+}
+
+.prose li::marker {
+  color: var(--color-accent);
+  font-size: 0.9em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-block: 0.4em;
+}
+
+.prose blockquote {
+  margin-block: 2em;
+  padding: 0.2em 0 0.2em 1.5rem;
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink-soft);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+.prose blockquote p + p {
+  margin-top: 0.8em;
+}
+
+.prose blockquote cite {
+  display: block;
+  margin-top: 0.8em;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-style: normal;
+  color: var(--color-muted);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background-color: var(--color-paper-deep);
+  border: 1px solid var(--color-rule);
+  padding: 0.12em 0.38em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin-block: 1.9em;
+  padding: 1.25rem 1.35rem;
+  background-color: var(--color-paper-deep);
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: normal;
+}
+
+.prose pre.astro-code {
+  position: relative;
+}
+
+.prose img {
+  display: block;
+  margin-block: 2em;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  cursor: zoom-in;
+}
+
+.prose figure {
+  margin-block: 2em;
+}
+
+.prose figure img {
+  margin-block: 0;
+}
+
+.prose figcaption {
+  margin-top: 0.75em;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.prose hr {
+  margin-block: 3em;
+  border-top: 1px solid var(--color-rule);
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-block: 2em;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.prose thead th {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  padding: 0.6em 0.9em;
+  border-bottom: 1px solid var(--color-ink);
+  white-space: nowrap;
+}
+
+.prose tbody td {
+  padding: 0.7em 0.9em;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose .footnotes {
+  margin-top: 3.5em;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--color-rule);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.prose .footnotes ol {
+  margin-block: 0.5em;
+}
+
+/* 任务列表 */
+.prose ul:has(input[type='checkbox']) {
+  list-style: none;
+  padding-left: 0.25em;
+}
+
+.prose input[type='checkbox'] {
+  margin-right: 0.5em;
+  accent-color: var(--color-accent);
+}
+
+/* 数学公式 */
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.75rem;
+  margin-block: 1.5em;
+}
+
+.prose .katex {
+  font-size: 1.05em;
+}
+
+/* ============================================================
+   Shiki 双主题（浅色 / 深色）
+   ============================================================ */
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* ============================================================
+   字体：Inter（拉丁无衬线）+ Source Serif 4（拉丁衬线）
+   中文使用系统字体回退，避免加载数 MB 的中文字库
+   ============================================================ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-italic.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- 照片浏览层 ---------- */
+/* ::backdrop 放在全局样式里，避免组件 scoped 样式对伪元素不生效 */
+dialog.lightbox::backdrop {
+  background-color: rgb(14 13 12 / 95%);
+}

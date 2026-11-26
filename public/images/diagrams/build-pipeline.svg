@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="构建流程：Markdown 文件经内容集合校验，由 Astro 静态构建输出 dist，再用 Pagefind 生成搜索索引">
+  <rect width="1200" height="340" fill="#F8F7F4"/>
+
+  <!-- 节点 -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#242424">
+    <!-- 01 -->
+    <rect x="40" y="96" width="212" height="148" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="64" y="140" font-size="15" fill="#858585" letter-spacing="2">01</text>
+    <text x="64" y="176" font-size="24">Markdown</text>
+    <text x="64" y="208" font-size="15" font-family="Inter, 'Segoe UI', sans-serif" fill="#858585">src/content/blog</text>
+
+    <!-- 02 -->
+    <rect x="336" y="96" width="212" height="148" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="360" y="140" font-size="15" fill="#858585" letter-spacing="2">02</text>
+    <text x="360" y="176" font-size="24">Zod 校验</text>
+    <text x="360" y="208" font-size="15" font-family="Inter, 'Segoe UI', sans-serif" fill="#858585">Content Collections</text>
+
+    <!-- 03 -->
+    <rect x="632" y="96" width="212" height="148" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="656" y="140" font-size="15" fill="#858585" letter-spacing="2">03</text>
+    <text x="656" y="176" font-size="24">静态构建</text>
+    <text x="656" y="208" font-size="15" font-family="Inter, 'Segoe UI', sans-serif" fill="#858585">astro build → dist/</text>
+
+    <!-- 04 -->
+    <rect x="928" y="96" width="232" height="148" fill="#FFFFFF" stroke="#A35D3A"/>
+    <text x="952" y="140" font-size="15" fill="#A35D3A" letter-spacing="2">04</text>
+    <text x="952" y="176" font-size="24">搜索索引</text>
+    <text x="952" y="208" font-size="15" font-family="Inter, 'Segoe UI', sans-serif" fill="#858585">pagefind --site dist</text>
+
+    <!-- 箭头 -->
+    <g stroke="#A35D3A" stroke-width="1.6" fill="none">
+      <path d="M252 170h72"/>
+      <path d="M548 170h72"/>
+      <path d="M844 170h72"/>
+    </g>
+    <g fill="#A35D3A">
+      <path d="m318 165 8 5-8 5z"/>
+      <path d="m614 165 8 5-8 5z"/>
+      <path d="m910 165 8 5-8 5z"/>
+    </g>
+
+    <!-- 底部说明 -->
+    <line x1="40" y1="272" x2="1160" y2="272" stroke="#E5E2DC"/>
+    <text x="40" y="300" font-size="14" font-family="Inter, 'Segoe UI', sans-serif" fill="#858585">整个过程没有数据库，也没有运行时服务：一次构建，得到一堆可以托管的静态文件。</text>
+  </g>
+</svg>

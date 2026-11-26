@@ -1,0 +1,111 @@
+---
+/**
+ * 商品利润计算器
+ * 输入成本各项与售价，输出总成本、利润额和利润率。
+ */
+---
+
+<div class="tool-panel" data-calc="product-profit">
+  <div class="tool-form">
+    <label class="tool-field">
+      <span class="tool-field-label">采购成本（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="40" data-in="cost" />
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">运费（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="6" data-in="shipping" />
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">包装费（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="2" data-in="packaging" />
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">其他费用（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="0" data-in="other" />
+      <span class="tool-field-hint">退货损耗、赠品、包材等可以折算到这里。</span>
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">售价（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="100" data-in="price" />
+    </label>
+  </div>
+
+  <div class="tool-result">
+    <p class="tool-result-title">计算结果</p>
+    <dl>
+      <div class="tool-result-row">
+        <dt>总成本</dt>
+        <dd data-out="total">—</dd>
+      </div>
+      <div class="tool-result-row is-primary">
+        <dt>利润额</dt>
+        <dd data-out="profit">—</dd>
+      </div>
+      <div class="tool-result-row">
+        <dt>利润率</dt>
+        <dd data-out="margin">—</dd>
+      </div>
+    </dl>
+    <p class="tool-result-note" data-out="warning" hidden>售价低于总成本，这一单是亏损的。</p>
+  </div>
+
+  <div class="tool-actions">
+    <button type="button" class="tool-btn tool-btn-ghost" data-action="reset">重置</button>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-calc="product-profit"]');
+
+  if (root) {
+    const pick = (name: string) => root.querySelector<HTMLInputElement>(`[data-in="${name}"]`);
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`);
+
+    const money = (value: number) =>
+      `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const percent = (value: number) =>
+      `${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+    const readNumber = (name: string): number => {
+      const raw = pick(name)?.value.trim() ?? '';
+      const value = Number(raw);
+      return raw === '' || Number.isNaN(value) ? 0 : value;
+    };
+
+    const compute = () => {
+      const total = readNumber('cost') + readNumber('shipping') + readNumber('packaging') + readNumber('other');
+      const price = readNumber('price');
+      const profit = price - total;
+      const margin = price > 0 ? (profit / price) * 100 : 0;
+
+      const totalEl = out('total');
+      const profitEl = out('profit');
+      const marginEl = out('margin');
+      const warningEl = out('warning');
+
+      if (totalEl) totalEl.textContent = money(total);
+      if (profitEl) profitEl.textContent = money(profit);
+      if (marginEl) marginEl.textContent = price > 0 ? percent(margin) : '—';
+
+      profitEl?.closest('.tool-result-row')?.classList.toggle('is-negative', profit < 0);
+      if (warningEl) warningEl.hidden = profit >= 0;
+    };
+
+    root.querySelectorAll<HTMLInputElement>('[data-in]').forEach((input) => {
+      input.addEventListener('input', compute);
+    });
+
+    root.querySelector('[data-action="reset"]')?.addEventListener('click', () => {
+      root.querySelectorAll<HTMLInputElement>('[data-in]').forEach((input) => {
+        input.value = input.defaultValue;
+      });
+      compute();
+    });
+
+    compute();
+  }
+</script>

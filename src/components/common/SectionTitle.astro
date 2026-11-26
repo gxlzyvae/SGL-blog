@@ -1,0 +1,98 @@
+---
+/**
+ * 区块标题：左侧 kicker + 标题，右侧「查看全部」
+ */
+interface Props {
+  /** 小标签，例如「精选 / FEATURED」 */
+  eyebrow?: string;
+  title: string;
+  /** 右侧链接 */
+  href?: string;
+  linkLabel?: string;
+  /** 是否显示底部细分隔线 */
+  divider?: boolean;
+  id?: string;
+}
+
+const { eyebrow, title, href, linkLabel = '查看全部', divider = true, id } = Astro.props;
+---
+
+<div class:list={['section-title', divider && 'has-divider']}>
+  <div class="section-title-main">
+    {eyebrow && <p class="kicker section-eyebrow">{eyebrow}</p>}
+    <h2 id={id} class="section-h2">{title}</h2>
+  </div>
+  {
+    href && (
+      <a class="section-link" href={href}>
+        {linkLabel}
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M5 12h13M13 6l6 6-6 6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .section-title {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+  }
+
+  .section-title.has-divider {
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 1rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .section-eyebrow {
+    margin-bottom: 0.55rem;
+  }
+
+  .section-h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: none;
+    padding-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    border-bottom: 1px solid transparent;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .section-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .section-link svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    transition: translate 0.2s var(--ease-editorial);
+  }
+
+  .section-link:hover svg {
+    translate: 3px 0;
+  }
+</style>

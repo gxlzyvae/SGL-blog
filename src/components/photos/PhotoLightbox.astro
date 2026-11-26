@@ -1,0 +1,336 @@
+---
+/**
+ * 图片浏览层（原生 <dialog>）
+ * ---------------------------------------------------------------
+ * - 只在「当前筛选后可见的照片」之间切换
+ * - ← → 切换，Esc 关闭，点击背景关闭，手机端左右滑动切换
+ * - 大图用 object-fit: contain，不裁切
+ */
+---
+
+<dialog class="lightbox" data-lightbox aria-label="照片浏览">
+  <button type="button" class="lightbox-close" data-lightbox-close aria-label="关闭浏览">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <button type="button" class="lightbox-nav is-prev" data-lightbox-prev aria-label="上一张">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 5.5 8.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </button>
+
+  <figure class="lightbox-figure" data-lightbox-figure>
+    <img class="lightbox-img" data-lightbox-img src="" alt="" />
+    <figcaption class="lightbox-caption">
+      <p class="lightbox-title" data-lightbox-title></p>
+      <p class="lightbox-desc" data-lightbox-desc></p>
+      <p class="lightbox-meta" data-lightbox-meta></p>
+      <p class="lightbox-count" data-lightbox-count></p>
+    </figcaption>
+  </figure>
+
+  <button type="button" class="lightbox-nav is-next" data-lightbox-next aria-label="下一张">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+
+  if (dialog) {
+    const img = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const titleEl = dialog.querySelector<HTMLElement>('[data-lightbox-title]');
+    const descEl = dialog.querySelector<HTMLElement>('[data-lightbox-desc]');
+    const metaEl = dialog.querySelector<HTMLElement>('[data-lightbox-meta]');
+    const countEl = dialog.querySelector<HTMLElement>('[data-lightbox-count]');
+    const prevButton = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+    const nextButton = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+    const figure = dialog.querySelector<HTMLElement>('[data-lightbox-figure]');
+
+    let items: HTMLElement[] = [];
+    let index = 0;
+
+    const render = (): void => {
+      const item = items[index];
+      const trigger = item?.querySelector<HTMLElement>('[data-photo-open]');
+      if (!item || !trigger) return;
+
+      const { src = '', title = '', desc = '', date = '', location = '' } = trigger.dataset;
+
+      if (img) {
+        img.src = src;
+        img.alt = title ? `照片：${title}` : '照片';
+      }
+
+      if (titleEl) {
+        titleEl.textContent = title;
+        titleEl.hidden = title === '';
+      }
+
+      if (descEl) {
+        descEl.textContent = desc;
+        descEl.hidden = desc === '';
+      }
+
+      if (metaEl) {
+        const meta = [date, location].filter(Boolean).join(' · ');
+        metaEl.textContent = meta;
+        metaEl.hidden = meta === '';
+      }
+
+      if (countEl) {
+        countEl.textContent = `${index + 1} / ${items.length}`;
+        countEl.hidden = items.length < 2;
+      }
+
+      const single = items.length < 2;
+      if (prevButton) prevButton.hidden = single;
+      if (nextButton) nextButton.hidden = single;
+    };
+
+    const step = (delta: number): void => {
+      if (items.length < 2) return;
+      index = (index + delta + items.length) % items.length;
+      render();
+    };
+
+    const openAt = (item: HTMLElement): void => {
+      items = [...document.querySelectorAll<HTMLElement>('[data-photo]')].filter((el) => !el.hidden);
+      const position = items.indexOf(item);
+      if (position < 0) return;
+
+      index = position;
+      render();
+
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+
+      document.documentElement.style.overflow = 'hidden';
+    };
+
+    const close = (): void => {
+      if (dialog.open) dialog.close();
+      else dialog.removeAttribute('open');
+      document.documentElement.style.overflow = '';
+    };
+
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-photo-open]');
+      if (!trigger) return;
+
+      const item = trigger.closest<HTMLElement>('[data-photo]');
+      if (!item) return;
+
+      event.preventDefault();
+      openAt(item);
+    });
+
+    dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', close);
+    prevButton?.addEventListener('click', () => step(-1));
+    nextButton?.addEventListener('click', () => step(1));
+
+    // 点击背景关闭（点图片或文字不关）
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+
+    dialog.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+    });
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        step(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(1);
+      }
+    });
+
+    // 触控左右滑动
+    let startX = 0;
+    let startY = 0;
+
+    figure?.addEventListener(
+      'touchstart',
+      (event) => {
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        startX = touch.clientX;
+        startY = touch.clientY;
+      },
+      { passive: true },
+    );
+
+    figure?.addEventListener(
+      'touchend',
+      (event) => {
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          step(dx < 0 ? 1 : -1);
+        }
+      },
+      { passive: true },
+    );
+  }
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f8f7f4;
+  }
+
+  .lightbox-figure {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 4.5rem 4.5rem 3rem;
+    pointer-events: none;
+  }
+
+  .lightbox-img {
+    max-width: min(92vw, 1180px);
+    max-height: 74vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    pointer-events: auto;
+    background-color: rgb(255 255 255 / 4%);
+  }
+
+  .lightbox-caption {
+    max-width: 44rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .lightbox-title {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: #f8f7f4;
+  }
+
+  .lightbox-desc {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: rgb(248 247 244 / 72%);
+  }
+
+  .lightbox-meta,
+  .lightbox-count {
+    margin-top: 0.4rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: rgb(248 247 244 / 55%);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox-nav,
+  .lightbox-close {
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgb(248 247 244 / 26%);
+    border-radius: 50%;
+    background-color: rgb(20 19 17 / 55%);
+    color: rgb(248 247 244 / 85%);
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial),
+      background-color 0.2s var(--ease-editorial);
+  }
+
+  .lightbox-nav:hover,
+  .lightbox-close:hover {
+    color: #f8f7f4;
+    border-color: rgb(248 247 244 / 70%);
+    background-color: rgb(20 19 17 / 80%);
+  }
+
+  .lightbox-nav {
+    top: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    transform: translateY(-50%);
+  }
+
+  .lightbox-nav svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .is-prev {
+    left: 1.25rem;
+  }
+
+  .is-next {
+    right: 1.25rem;
+  }
+
+  .lightbox-close {
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .lightbox-close svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox-figure {
+      padding: 3.5rem 0.75rem 6rem;
+    }
+
+    .lightbox-img {
+      max-height: 66vh;
+    }
+
+    .is-prev {
+      left: 0.5rem;
+      bottom: 6.5rem;
+      top: auto;
+      transform: none;
+    }
+
+    .is-next {
+      right: 0.5rem;
+      bottom: 6.5rem;
+      top: auto;
+      transform: none;
+    }
+  }
+</style>

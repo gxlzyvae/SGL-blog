@@ -1,0 +1,116 @@
+---
+/**
+ * 达人佣金计算器
+ * 输入售价、成本与佣金率，输出佣金、平台费用与净利润。
+ */
+---
+
+<div class="tool-panel" data-calc="affiliate-commission">
+  <div class="tool-form">
+    <label class="tool-field">
+      <span class="tool-field-label">售价（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="199" data-in="price" />
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">商品成本（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="89" data-in="cost" />
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">达人佣金率（%）</span>
+      <input class="tool-field-input" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="20" data-in="commission" />
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">平台佣金率（%，可留空）</span>
+      <input class="tool-field-input" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="8" data-in="platform" />
+    </label>
+  </div>
+
+  <div class="tool-result">
+    <p class="tool-result-title">计算结果</p>
+    <dl>
+      <div class="tool-result-row">
+        <dt>达人佣金</dt>
+        <dd data-out="commission">—</dd>
+      </div>
+      <div class="tool-result-row">
+        <dt>平台费用</dt>
+        <dd data-out="platform">—</dd>
+      </div>
+      <div class="tool-result-row is-primary">
+        <dt>净利润</dt>
+        <dd data-out="net">—</dd>
+      </div>
+      <div class="tool-result-row">
+        <dt>净利率</dt>
+        <dd data-out="rate">—</dd>
+      </div>
+    </dl>
+    <p class="tool-result-note" data-out="warning" hidden>佣金与平台费用之和已经超过售价，这单会亏损。</p>
+  </div>
+
+  <div class="tool-actions">
+    <button type="button" class="tool-btn tool-btn-ghost" data-action="reset">重置</button>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-calc="affiliate-commission"]');
+
+  if (root) {
+    const pick = (name: string) => root.querySelector<HTMLInputElement>(`[data-in="${name}"]`);
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`);
+
+    const money = (value: number) =>
+      `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const percent = (value: number) =>
+      `${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+    const readNumber = (name: string): number => {
+      const raw = pick(name)?.value.trim() ?? '';
+      const value = Number(raw);
+      return raw === '' || Number.isNaN(value) ? 0 : value;
+    };
+
+    const compute = () => {
+      const price = readNumber('price');
+      const cost = readNumber('cost');
+      const commissionRate = readNumber('commission') / 100;
+      const platformRate = readNumber('platform') / 100;
+
+      const commission = price * commissionRate;
+      const platform = price * platformRate;
+      const net = price - cost - commission - platform;
+      const rate = price > 0 ? (net / price) * 100 : 0;
+
+      const commissionEl = out('commission');
+      const platformEl = out('platform');
+      const netEl = out('net');
+      const rateEl = out('rate');
+      const warningEl = out('warning');
+
+      if (commissionEl) commissionEl.textContent = money(commission);
+      if (platformEl) platformEl.textContent = money(platform);
+      if (netEl) netEl.textContent = money(net);
+      if (rateEl) rateEl.textContent = price > 0 ? percent(rate) : '—';
+
+      netEl?.closest('.tool-result-row')?.classList.toggle('is-negative', net < 0);
+      if (warningEl) warningEl.hidden = net >= 0;
+    };
+
+    root.querySelectorAll<HTMLInputElement>('[data-in]').forEach((input) => {
+      input.addEventListener('input', compute);
+    });
+
+    root.querySelector('[data-action="reset"]')?.addEventListener('click', () => {
+      root.querySelectorAll<HTMLInputElement>('[data-in]').forEach((input) => {
+        input.value = input.defaultValue;
+      });
+      compute();
+    });
+
+    compute();
+  }
+</script>

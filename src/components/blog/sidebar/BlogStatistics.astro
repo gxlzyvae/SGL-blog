@@ -1,0 +1,80 @@
+---
+/**
+ * 侧栏：博客统计
+ */
+import SidebarSection from './SidebarSection.astro';
+import type { BlogStats } from '@/utils/blog-stats';
+
+interface Props {
+  stats: BlogStats;
+}
+
+const { stats } = Astro.props;
+
+const rows = [
+  { label: '文章总数', value: stats.totalPosts, unit: '篇' },
+  { label: '本月新增', value: stats.postsThisMonth, unit: '篇' },
+  { label: '分类', value: stats.categoryCount, unit: '个' },
+  { label: '始于', value: stats.startYear, unit: '年' },
+];
+---
+
+<SidebarSection title="博客统计" titleEn="Blog statistics">
+  <dl class="stat-list">
+    {
+      rows.map((row) => (
+        <div class="stat-row">
+          <dt>{row.label}</dt>
+          <dd>
+            <span class="stat-value">{row.value}</span>
+            <span class="stat-unit">{row.unit}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</SidebarSection>
+
+<style>
+  .stat-list {
+    margin: 0;
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.4rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .stat-row:last-child {
+    border-bottom: 0;
+  }
+
+  .stat-row dt {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .stat-row dd {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+  }
+
+  .stat-value {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-unit {
+    font-size: 0.625rem;
+    color: var(--color-muted);
+  }
+</style>

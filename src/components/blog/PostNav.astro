@@ -1,0 +1,98 @@
+---
+/**
+ * 上一篇 / 下一篇
+ */
+import type { AdjacentPosts } from '@/utils/blog';
+import { postReadingMinutes, postUrl } from '@/utils/blog';
+
+interface Props {
+  adjacent: AdjacentPosts;
+}
+
+const { adjacent } = Astro.props;
+const { prev, next } = adjacent;
+---
+
+{
+  (prev || next) && (
+    <nav class="post-nav" aria-label="上一篇与下一篇">
+      {prev && (
+        <a class="post-nav-item post-nav-prev" href={postUrl(prev)}>
+          <span class="kicker">上一篇</span>
+          <span class="post-nav-title">{prev.data.title}</span>
+          <span class="post-nav-meta">{prev.data.category} · 约 {postReadingMinutes(prev)} 分钟</span>
+        </a>
+      )}
+      {next && (
+        <a class="post-nav-item post-nav-next" href={postUrl(next)}>
+          <span class="kicker">下一篇</span>
+          <span class="post-nav-title">{next.data.title}</span>
+          <span class="post-nav-meta">{next.data.category} · 约 {postReadingMinutes(next)} 分钟</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 4rem;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .post-nav-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .post-nav-next {
+    text-align: left;
+  }
+
+  .post-nav-title {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .post-nav-item:hover .post-nav-title {
+    color: var(--color-accent);
+  }
+
+  .post-nav-meta {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 640px) {
+    .post-nav {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .post-nav-item {
+      padding-block: 1.75rem;
+    }
+
+    .post-nav-prev {
+      padding-right: 2rem;
+      border-bottom: 0;
+    }
+
+    .post-nav-next {
+      padding-left: 2rem;
+      border-left: 1px solid var(--color-rule);
+      border-bottom: 0;
+      text-align: right;
+      align-items: flex-end;
+    }
+  }
+</style>

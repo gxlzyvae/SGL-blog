@@ -1,0 +1,282 @@
+---
+/**
+ * 文章目录
+ * ---------------------------------------------------------------
+ * - desktop：右侧粘性目录
+ * - mobile：正文上方的可折叠目录
+ * 当前章节高亮由滚动位置计算（见下方脚本），不依赖 IntersectionObserver
+ */
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant?: 'desktop' | 'mobile';
+}
+
+const { headings, variant = 'desktop' } = Astro.props;
+
+interface TocItem {
+  slug: string;
+  text: string;
+  children: TocItem[];
+}
+
+const visible = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+
+const tree: TocItem[] = [];
+for (const heading of visible) {
+  if (heading.depth === 2 || tree.length === 0) {
+    tree.push({ slug: heading.slug, text: heading.text, children: [] });
+  } else {
+    tree[tree.length - 1]!.children.push({ slug: heading.slug, text: heading.text, children: [] });
+  }
+}
+
+const hasToc = tree.length > 1;
+---
+
+{
+  hasToc && (
+    <nav
+      class:list={['toc', `toc-${variant}`]}
+      data-toc
+      aria-label="文章目录"
+    >
+      {variant === 'mobile' ? (
+        <details class="toc-details">
+          <summary class="toc-summary">
+            <span class="kicker">目录 / Contents</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </summary>
+          <ol class="toc-list">
+            {tree.map((item) => (
+              <li>
+                <a class="toc-link" href={`#${item.slug}`}>
+                  {item.text}
+                </a>
+                {item.children.length > 0 && (
+                  <ol class="toc-sublist">
+                    {item.children.map((child) => (
+                      <li>
+                        <a class="toc-link" href={`#${child.slug}`}>
+                          {child.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ol>
+        </details>
+      ) : (
+        <>
+          <p class="kicker toc-title">目录 / Contents</p>
+          <ol class="toc-list">
+            {tree.map((item) => (
+              <li>
+                <a class="toc-link" href={`#${item.slug}`}>
+                  {item.text}
+                </a>
+                {item.children.length > 0 && (
+                  <ol class="toc-sublist">
+                    {item.children.map((child) => (
+                      <li>
+                        <a class="toc-link" href={`#${child.slug}`}>
+                          {child.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .toc-desktop {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+  }
+
+  .toc-title {
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+
+  .toc-sublist {
+    list-style: none;
+    margin: 0.15rem 0 0.4rem;
+    padding: 0 0 0 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    border-left: 1px solid var(--color-rule);
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.2rem 0 0.2rem 0.6rem;
+    border-left: 1px solid transparent;
+    color: var(--color-muted);
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .toc-sublist .toc-link {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .toc-link:hover {
+    color: var(--color-ink);
+  }
+
+  .toc-link[aria-current='true'] {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* ---------- mobile ---------- */
+  .toc-mobile {
+    margin-bottom: 2rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-card);
+  }
+
+  .toc-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .toc-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-summary svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-muted);
+    transition: rotate 0.25s var(--ease-editorial);
+  }
+
+  .toc-details[open] .toc-summary svg {
+    rotate: 180deg;
+  }
+
+  .toc-mobile .toc-list {
+    padding: 0 1.1rem 1.1rem;
+    border-top: 1px solid var(--color-rule);
+    padding-top: 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 1200px) {
+    .toc-mobile {
+      display: none;
+    }
+
+    /* 三栏时目录列只有 176px，字号收小一档，减少标题折行 */
+    .toc-desktop .toc-list {
+      font-size: 0.6875rem;
+      line-height: 1.55;
+    }
+
+    .toc-desktop .toc-link {
+      padding-left: 0.5rem;
+    }
+
+    .toc-desktop .toc-sublist {
+      padding-left: 0.7rem;
+    }
+  }
+
+  @media (max-width: 1199.98px) {
+    .toc-desktop {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // 桌面端目录才做滚动高亮联动
+  const container = document.querySelector<HTMLElement>('.toc-desktop');
+  const links = container ? [...container.querySelectorAll<HTMLAnchorElement>('.toc-link')] : [];
+
+  if (container && links.length > 0) {
+    const targets = links
+      .map((link) => {
+        const id = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '');
+        const element = id ? document.getElementById(id) : null;
+        return element ? { link, element } : null;
+      })
+      .filter((entry): entry is { link: HTMLAnchorElement; element: HTMLElement } => entry !== null);
+
+    let ticking = false;
+
+    const update = () => {
+      const offset = 140;
+      let current: HTMLAnchorElement | null = null;
+
+      for (const { link, element } of targets) {
+        if (element.getBoundingClientRect().top <= offset) {
+          current = link;
+        } else {
+          break;
+        }
+      }
+
+      for (const link of links) {        if (link === current) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  }
+
+  // 移动端点击目录后自动收起
+  document.querySelectorAll<HTMLDetailsElement>('.toc-details').forEach((details) => {
+    details.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (target?.closest('a')) details.open = false;
+    });
+  });
+</script>

@@ -1,0 +1,87 @@
+---
+/**
+ * 普通页面布局：统一页头（kicker / H1 / 导语）+ 内容区
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** 页头小标签，例如「归档 / Archives」 */
+  eyebrow?: string;
+  /** 页头导语 */
+  lead?: string;
+  image?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, eyebrow, lead, image, noindex = false, jsonLd } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} image={image} noindex={noindex} jsonLd={jsonLd}>
+  <header class="page-head">
+    <div class="container-page">
+      {eyebrow && <p class="kicker page-eyebrow">{eyebrow}</p>}
+      <div class="page-head-row">
+        <h1 class="page-title">{title}</h1>
+        <div class="page-actions">
+          <slot name="actions" />
+        </div>
+      </div>
+      {lead && <p class="page-lead">{lead}</p>}
+    </div>
+  </header>
+
+  <div class="container-page page-body">
+    <slot />
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    border-bottom: 1px solid var(--color-rule);
+    padding-block: 3.5rem 2.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .page-eyebrow {
+    margin-bottom: 1rem;
+  }
+
+  .page-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .page-title {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .page-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .page-lead {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 768px) {
+    .page-head {
+      padding-block: 5rem 3rem;
+      margin-bottom: 3.5rem;
+    }
+  }
+</style>

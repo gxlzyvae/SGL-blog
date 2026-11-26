@@ -1,0 +1,34 @@
+---
+/**
+ * 文章详情页右侧信息栏：最近更新 / 统计 / 分类 / 写作日历
+ * 数据在 utils/blog-stats.ts 里一次算好，这里只做组合。
+ */
+import BlogStatistics from './BlogStatistics.astro';
+import CategoryStatistics from './CategoryStatistics.astro';
+import RecentUpdates from './RecentUpdates.astro';
+import WritingActivity from './WritingActivity.astro';
+import { getBlogStats } from '@/utils/blog-stats';
+
+interface Props {
+  /** 当前文章 id，用于在「最近更新」里标记正在阅读的一篇 */
+  currentId?: string;
+}
+
+const { currentId } = Astro.props;
+const stats = await getBlogStats({ recentLimit: 5 });
+---
+
+<div class="blog-sidebar">
+  <RecentUpdates posts={stats.recentPosts} currentId={currentId} />
+  <BlogStatistics stats={stats} />
+  <CategoryStatistics shares={stats.categoryShares} />
+  <WritingActivity activities={stats.activities} currentYear={stats.currentYear} />
+</div>
+
+<style>
+  .blog-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.9rem;
+  }
+</style>

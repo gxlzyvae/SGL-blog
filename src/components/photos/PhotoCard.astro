@@ -1,0 +1,170 @@
+---
+/**
+ * 照片卡片：保留原始宽高比，点击打开浏览层
+ */
+import { getPhotoCategoryName, type Photo } from '@/config/photos';
+
+interface Props {
+  photo: Photo;
+}
+
+const { photo } = Astro.props;
+const { src, width, height, title, description, category, tags, date, location, placeholder } = photo;
+
+const categoryName = getPhotoCategoryName(category);
+---
+
+<figure
+  class="photo-card"
+  data-photo
+  data-category={category}
+  data-tags={tags.join('|')}
+>
+  <button
+    type="button"
+    class="photo-trigger"
+    data-photo-open
+    data-src={src}
+    data-title={title ?? ''}
+    data-desc={description ?? ''}
+    data-date={date ?? ''}
+    data-location={location ?? ''}
+    aria-label={title ? `查看照片：${title}` : '查看照片'}
+  >
+    <img
+      class="photo-img"
+      src={src}
+      alt={title ? `${title}（${categoryName}）` : `${categoryName}照片`}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+    />
+
+    <span class="photo-hover" aria-hidden="true">
+      {
+        title && (
+          <span class="hover-text">
+            <span class="hover-title">{title}</span>
+            <span class="hover-meta">{categoryName}{date ? ` · ${date}` : ''}</span>
+          </span>
+        )
+      }
+    </span>
+
+    {placeholder && <span class="photo-badge" title="程序生成的占位图">占位</span>}
+  </button>
+</figure>
+
+<style>
+  .photo-card {
+    break-inside: avoid;
+    margin: 0 0 1rem;
+  }
+
+  .photo-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    background-color: var(--color-paper-deep);
+    cursor: zoom-in;
+    line-height: 0;
+  }
+
+  .photo-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transition:
+      opacity 0.4s var(--ease-editorial),
+      transform 0.35s var(--ease-editorial);
+  }
+
+  .photo-trigger.is-loaded .photo-img {
+    opacity: 1;
+  }
+
+  /* 加载失败时隐藏图片，露出占位底色与提示 */
+  .photo-trigger.is-error .photo-img {
+    display: none;
+  }
+
+  .photo-trigger.is-error {
+    min-height: 12rem;
+  }
+
+  .photo-trigger.is-error::after {
+    content: '图片加载失败';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+  }
+
+  .photo-card:hover .photo-img {
+    transform: scale(1.02);
+  }
+
+  .photo-hover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 0.9rem;
+    background: linear-gradient(to top, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 0%) 55%);
+    opacity: 0;
+    transition: opacity 0.25s var(--ease-editorial);
+  }
+
+  .photo-card:hover .photo-hover,
+  .photo-trigger:focus-visible .photo-hover {
+    opacity: 1;
+  }
+
+  .hover-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .hover-title {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    color: #f8f7f4;
+  }
+
+  .hover-meta {
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: rgb(248 247 244 / 78%);
+  }
+
+  .photo-badge {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 2px;
+    background-color: rgb(0 0 0 / 45%);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    color: rgb(248 247 244 / 85%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-card:hover .photo-img {
+      transform: none;
+    }
+  }
+</style>

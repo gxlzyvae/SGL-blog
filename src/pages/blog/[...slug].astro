@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+
+import PostNav from '@/components/blog/PostNav.astro';
+import RelatedPosts from '@/components/blog/RelatedPosts.astro';
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import {
+  getAdjacentPosts,
+  getPosts,
+  getRelatedPosts,
+  postReadingMinutes,
+  type BlogPost,
+} from '@/utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const adjacent = await getAdjacentPosts(post);
+const related = await getRelatedPosts(post, 3);
+const minutes = postReadingMinutes(post);
+---
+
+<BlogLayout post={post} headings={headings} minutes={minutes}>
+  <Content />
+
+  <Fragment slot="footer">
+    <PostNav adjacent={adjacent} />
+    <RelatedPosts posts={related} />
+  </Fragment>
+</BlogLayout>

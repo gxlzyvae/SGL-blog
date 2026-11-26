@@ -1,0 +1,83 @@
+---
+/**
+ * 文章元信息：日期 · 阅读时间 · 分类
+ */
+import { categoryUrl } from '@/config/categories';
+import type { BlogPost } from '@/utils/blog';
+import { formatDate, formatDot, formatISO } from '@/utils/date';
+import { formatReadingTime } from '@/utils/reading-time';
+
+interface Props {
+  post: BlogPost;
+  minutes: number;
+  showCategory?: boolean;
+  showReadingTime?: boolean;
+  /** 日期显示为完整格式 */
+  fullDate?: boolean;
+  class?: string;
+}
+
+const {
+  post,
+  minutes,
+  showCategory = false,
+  showReadingTime = true,
+  fullDate = false,
+  class: className,
+} = Astro.props;
+
+const { pubDate, category } = post.data;
+const dateLabel = fullDate ? formatDate(pubDate) : formatDot(pubDate);
+---
+
+<div class:list={['post-meta', className]}>
+  <time datetime={formatISO(pubDate)} class="tabular">{dateLabel}</time>
+  {
+    showReadingTime && (
+      <>
+        <span class="sep" aria-hidden="true">
+          ·
+        </span>
+        <span>{formatReadingTime(minutes)}</span>
+      </>
+    )
+  }
+  {
+    showCategory && (
+      <>
+        <span class="sep" aria-hidden="true">
+          ·
+        </span>
+        <a class="meta-category" href={categoryUrl(category)}>
+          {category}
+        </a>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sep {
+    color: var(--color-rule);
+  }
+
+  .meta-category {
+    color: var(--color-muted);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .meta-category:hover {
+    color: var(--color-accent);
+  }
+</style>

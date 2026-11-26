@@ -1,0 +1,105 @@
+---
+/**
+ * 折扣计算器
+ * 输入原价与折扣（几折），输出折后售价、优惠金额与折扣比例。
+ */
+---
+
+<div class="tool-panel" data-calc="discount-calculator">
+  <div class="tool-form">
+    <label class="tool-field">
+      <span class="tool-field-label">原价（元）</span>
+      <input class="tool-field-input" type="number" min="0" step="0.01" inputmode="decimal" value="199" data-in="price" />
+    </label>
+
+    <label class="tool-field">
+      <span class="tool-field-label">折扣（几折）</span>
+      <input class="tool-field-input" type="number" min="0.1" max="10" step="0.1" inputmode="decimal" value="8.5" data-in="discount" />
+      <span class="tool-field-hint">按国内习惯填写：8.5 表示打 85 折，实际支付原价的 85%。</span>
+    </label>
+  </div>
+
+  <div class="tool-result">
+    <p class="tool-result-title">计算结果</p>
+    <dl>
+      <div class="tool-result-row is-primary">
+        <dt>折后售价</dt>
+        <dd data-out="final">—</dd>
+      </div>
+      <div class="tool-result-row">
+        <dt>优惠金额</dt>
+        <dd data-out="saved">—</dd>
+      </div>
+      <div class="tool-result-row">
+        <dt>相当于折扣比例</dt>
+        <dd data-out="percent">—</dd>
+      </div>
+    </dl>
+    <p class="tool-result-note" data-out="warning" hidden>折扣需要大于 0 且不超过 10。</p>
+  </div>
+
+  <div class="tool-actions">
+    <button type="button" class="tool-btn tool-btn-ghost" data-action="reset">重置</button>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-calc="discount-calculator"]');
+
+  if (root) {
+    const pick = (name: string) => root.querySelector<HTMLInputElement>(`[data-in="${name}"]`);
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`);
+
+    const money = (value: number) =>
+      `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const percent = (value: number) =>
+      `${value.toLocaleString('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+
+    const readNumber = (name: string): number => {
+      const raw = pick(name)?.value.trim() ?? '';
+      const value = Number(raw);
+      return raw === '' || Number.isNaN(value) ? 0 : value;
+    };
+
+    const compute = () => {
+      const price = readNumber('price');
+      const discount = readNumber('discount');
+
+      const finalEl = out('final');
+      const savedEl = out('saved');
+      const percentEl = out('percent');
+      const warningEl = out('warning');
+
+      const invalid = discount <= 0 || discount > 10;
+      if (warningEl) warningEl.hidden = !invalid;
+
+      if (invalid) {
+        if (finalEl) finalEl.textContent = '—';
+        if (savedEl) savedEl.textContent = '—';
+        if (percentEl) percentEl.textContent = '—';
+        return;
+      }
+
+      const final = price * (discount / 10);
+      const saved = price - final;
+      const off = (1 - discount / 10) * 100;
+
+      if (finalEl) finalEl.textContent = money(final);
+      if (savedEl) savedEl.textContent = money(saved);
+      if (percentEl) percentEl.textContent = off <= 0 ? '原价' : `${percent(off)} off`;
+    };
+
+    root.querySelectorAll<HTMLInputElement>('[data-in]').forEach((input) => {
+      input.addEventListener('input', compute);
+    });
+
+    root.querySelector('[data-action="reset"]')?.addEventListener('click', () => {
+      root.querySelectorAll<HTMLInputElement>('[data-in]').forEach((input) => {
+        input.value = input.defaultValue;
+      });
+      compute();
+    });
+
+    compute();
+  }
+</script>

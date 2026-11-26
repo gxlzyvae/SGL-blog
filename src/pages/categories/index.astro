@@ -1,0 +1,219 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { categories } from '@/config/categories';
+import { getCategoryStats, postReadingMinutes, postUrl } from '@/utils/blog';
+import { formatDot } from '@/utils/date';
+
+const stats = await getCategoryStats();
+const statsMap = new Map(stats.map((stat) => [stat.meta.slug, stat]));
+
+// 首页展示全部分类（含 0 篇），分类页里空分类会给出空状态而不是消失
+const overview = categories.map((meta) => ({
+  meta,
+  count: statsMap.get(meta.slug)?.count ?? 0,
+  posts: statsMap.get(meta.slug)?.posts.slice(0, 3) ?? [],
+}));
+
+const total = stats.reduce((sum, stat) => sum + stat.count, 0);
+---
+
+<PageLayout
+  title="分类"
+  description="按主题浏览全部文章：技术探索、AI 实践、项目记录与随笔思考。"
+  eyebrow="Categories / 分类"
+  lead={`四个固定主题，共 ${total} 篇文章。分类是受控词表——文章只能归入其中之一，所以这里不会出现杂乱的标签碎片。`}
+>
+  <div class="category-overview">
+    {
+      overview.map(({ meta, count, posts }) => (
+        <section class="category-section" aria-labelledby={`cat-${meta.slug}`}>
+          <div class="category-head">
+            <span class="category-index">{meta.index}</span>
+            <div class="category-head-main">
+              <h2 id={`cat-${meta.slug}`} class="category-title">
+                <a href={`/categories/${meta.slug}/`}>{meta.name}</a>
+              </h2>
+              <p class="category-desc">{meta.description}</p>
+            </div>
+            <div class="category-side">
+              <span class="category-count">{count} 篇</span>
+              <a class="category-link" href={`/categories/${meta.slug}/`} aria-label={`查看 ${meta.name} 分类的全部文章`}>
+                查看
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    d="M5 12h13M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          {posts.length > 0 ? (
+            <ul class="category-posts">
+              {posts.map((post) => (
+                <li>
+                  <a href={postUrl(post)}>
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDot(post.data.pubDate)}</time>
+                    <span class="category-post-title">{post.data.title}</span>
+                    <span class="category-post-meta">约 {postReadingMinutes(post)} 分钟</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="category-empty">这个分类还在等第一篇文章。</p>
+          )}
+        </section>
+      ))
+    }
+  </div>
+</PageLayout>
+
+<style>
+  .category-overview {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+  }
+
+  .category-section {
+    border-top: 1px solid var(--color-ink);
+    padding-top: 1.5rem;
+  }
+
+  .category-head {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    gap: 0.75rem 1rem;
+    align-items: start;
+  }
+
+  .category-index {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--color-muted);
+    padding-top: 0.55rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .category-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.25;
+  }
+
+  .category-title a:hover {
+    color: var(--color-accent);
+  }
+
+  .category-desc {
+    margin-top: 0.6rem;
+    max-width: 34rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .category-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .category-count {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .category-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.15rem;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .category-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .category-link svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  .category-posts {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .category-posts li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .category-posts a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    padding-block: 0.85rem;
+    align-items: baseline;
+  }
+
+  .category-posts time {
+    grid-column: 1 / -1;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .category-post-title {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    color: var(--color-ink);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .category-posts a:hover .category-post-title {
+    color: var(--color-accent);
+  }
+
+  .category-post-meta {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .category-empty {
+    margin-top: 1.5rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 768px) {
+    .category-posts a {
+      grid-template-columns: 6.5rem 1fr auto;
+    }
+
+    .category-posts time {
+      grid-column: auto;
+    }
+  }
+</style>

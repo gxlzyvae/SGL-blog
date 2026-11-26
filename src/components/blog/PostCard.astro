@@ -1,0 +1,328 @@
+---
+/**
+ * 文章卡片
+ * ---------------------------------------------------------------
+ * variant:
+ * - main：首页精选主推（大图 + 大标题）
+ * - side：首页精选次要文章（横向小卡）
+ * - grid：文章列表网格卡片
+ * - row：首页「最新文章」的索引式行
+ */
+import CoverImage from '@/components/common/CoverImage.astro';
+import PostMeta from '@/components/blog/PostMeta.astro';
+import { postReadingMinutes, postUrl, type BlogPost } from '@/utils/blog';
+
+interface Props {
+  post: BlogPost;
+  variant?: 'main' | 'side' | 'grid' | 'row';
+  /** 首屏图片优先加载 */
+  priority?: boolean;
+  /** 是否显示「精选」标记 */
+  featuredBadge?: boolean;
+  class?: string;
+}
+
+const {
+  post,
+  variant = 'grid',
+  priority = false,
+  featuredBadge = false,
+  class: className,
+} = Astro.props;
+
+const { title, description, category, cover, coverAlt, featured } = post.data;
+const minutes = postReadingMinutes(post);
+const href = postUrl(post);
+const alt = coverAlt ?? title;
+const showBadge = featuredBadge || featured;
+---
+
+{
+  variant === 'main' && (
+    <article class:list={['card-main group', className]}>
+      <a href={href} class="card-link">
+        {cover && (
+          <div class="cover-frame card-main-cover">
+            <CoverImage
+              src={cover}
+              alt={alt}
+              width={1600}
+              height={1000}
+              priority={priority}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+            />
+          </div>
+        )}
+        <div class="card-body">
+          <div class="card-kicker">
+            {showBadge && <span class="kicker kicker-accent">精选</span>}
+            <span class="card-cat-static">{category}</span>
+          </div>
+          <h3 class="card-main-title">{title}</h3>
+          <p class="card-desc">{description}</p>
+          <PostMeta post={post} minutes={minutes} />
+        </div>
+      </a>
+    </article>
+  )
+}
+
+{
+  variant === 'side' && (
+    <article class:list={['card-side group', className]}>
+      <a href={href} class="card-link">
+        {cover && (
+          <div class="cover-frame card-side-cover">
+            <CoverImage src={cover} alt={alt} width={1600} height={1000} sizes="(min-width: 1024px) 18vw, 34vw" />
+          </div>
+        )}
+        <div class="card-side-body">
+          <div class="card-kicker">
+            {showBadge && <span class="kicker kicker-accent">精选</span>}
+            <span class="card-cat-static">{category}</span>
+          </div>
+          <h3 class="card-side-title">{title}</h3>
+          <p class="card-side-desc">{description}</p>
+          <PostMeta post={post} minutes={minutes} showReadingTime={false} />
+        </div>
+      </a>
+    </article>
+  )
+}
+
+{
+  variant === 'grid' && (
+    <article class:list={['card-grid group', className]}>
+      <a href={href} class="card-link">
+        {cover && (
+          <div class="cover-frame card-grid-cover">
+            <CoverImage
+              src={cover}
+              alt={alt}
+              width={1600}
+              height={1000}
+              priority={priority}
+              sizes="(min-width: 1024px) 32vw, (min-width: 640px) 46vw, 100vw"
+            />
+          </div>
+        )}
+        <div class="card-body">
+          <div class="card-kicker">
+            {showBadge && <span class="kicker kicker-accent">精选</span>}
+            <span class="card-cat-static">{category}</span>
+          </div>
+          <h3 class="card-grid-title">{title}</h3>
+          <p class="card-desc">{description}</p>
+          <PostMeta post={post} minutes={minutes} />
+        </div>
+      </a>
+    </article>
+  )
+}
+
+{
+  variant === 'row' && (
+    <article class:list={['card-row group', className]}>
+      <a href={href} class="card-link">
+        <div class="row-body">
+          <div class="card-kicker">
+            {showBadge && <span class="kicker kicker-accent">精选</span>}
+            <span class="card-cat-static">{category}</span>
+          </div>
+          <h3 class="row-title">{title}</h3>
+          <p class="row-desc">{description}</p>
+          <PostMeta post={post} minutes={minutes} />
+        </div>
+        {cover && (
+          <div class="cover-frame row-cover">
+            <CoverImage src={cover} alt={alt} width={1600} height={1000} sizes="160px" />
+          </div>
+        )}
+      </a>
+    </article>
+  )
+}
+
+<style>
+  .card-link {
+    display: block;
+    height: 100%;
+  }
+
+  .card-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .card-cat,
+  .card-cat-static {
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .card-cat:hover {
+    color: var(--color-accent);
+  }
+
+  .card-desc {
+    margin-top: 0.7rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-main .post-meta,
+  .card-grid .post-meta {
+    margin-top: 1rem;
+  }
+
+  /* ---------- main ---------- */
+  .card-main-cover {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--color-rule);
+  }
+
+  .card-main-title {
+    margin-top: 0.1rem;
+    font-size: clamp(1.6rem, 2.9vw, 2.35rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    transition: color 0.2s var(--ease-editorial);
+    text-wrap: balance;
+  }
+
+  .card-main:hover .card-main-title {
+    color: var(--color-accent);
+  }
+
+  .card-main .card-desc {
+    font-size: 1rem;
+    -webkit-line-clamp: 3;
+  }
+
+  /* ---------- side ---------- */
+  .card-side .card-link {
+    display: block;
+    padding-block: 1.35rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .card-side-cover {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--color-rule);
+    margin-bottom: 0.9rem;
+  }
+
+  .card-side-title {
+    font-size: 1.125rem;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .card-side:hover .card-side-title {
+    color: var(--color-accent);
+  }
+
+  .card-side-desc {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-side .post-meta {
+    margin-top: 0.7rem;
+  }
+
+  .card-side .card-kicker {
+    margin-bottom: 0.45rem;
+  }
+
+  /* ---------- grid ---------- */
+  .card-grid-cover {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--color-rule);
+  }
+
+  .card-grid-title {
+    font-size: 1.3125rem;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    margin-top: 0.15rem;
+    transition: color 0.2s var(--ease-editorial);
+    text-wrap: balance;
+  }
+
+  .card-grid:hover .card-grid-title {
+    color: var(--color-accent);
+  }
+
+  /* ---------- row ---------- */
+  .card-row .card-link {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .row-title {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    transition: color 0.2s var(--ease-editorial);
+    text-wrap: balance;
+  }
+
+  .card-row:hover .row-title {
+    color: var(--color-accent);
+  }
+
+  .row-desc {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-row .post-meta {
+    margin-top: 0.7rem;
+  }
+
+  .row-cover {
+    display: none;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--color-rule);
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .card-row .card-link {
+      grid-template-columns: 1fr 11rem;
+      align-items: start;
+      gap: 2rem;
+    }
+
+    .row-cover {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# 搜索结果页没有索引价值，避免爬虫抓取空页面
+Disallow: /search/
+
+# 部署到自定义域名后，请把下面一行改成你的真实域名
+Sitemap: https://your-domain.com/sitemap-index.xml

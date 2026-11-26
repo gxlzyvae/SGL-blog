@@ -1,0 +1,78 @@
+---
+/**
+ * 未上线工具的状态展示
+ * 不渲染任何输入框，明确告诉用户「还不能用」。
+ */
+import type { EcommerceTool } from '@/config/ecommerce-tools';
+
+interface Props {
+  tool: EcommerceTool;
+}
+
+const { tool } = Astro.props;
+---
+
+<div class="tool-wip" data-tool-wip>
+  <p class="tool-wip-label">开发中</p>
+  <p class="tool-wip-title">「{tool.name}」还没有上线</p>
+  <p class="tool-wip-text">计划中的能力：{tool.description}</p>
+  <p class="tool-wip-hint">
+    如果你正好需要它，可以到 <a href="/about/">关于页</a> 找到联系方式，说说你的使用场景，我会优先做常用的那几个。
+  </p>
+  <a class="tool-btn tool-btn-ghost" href="/ecommerce-tools/">← 返回全部工具</a>
+</div>
+
+<style>
+  .tool-wip {
+    max-width: 40rem;
+    padding: 2rem 1.75rem;
+    border: 1px dashed var(--color-rule);
+    background-color: var(--color-card);
+  }
+
+  .tool-wip-label {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .tool-wip-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .tool-wip-text {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.8;
+    color: var(--color-ink-soft);
+  }
+
+  .tool-wip-hint {
+    margin-top: 0.6rem;
+    font-size: 0.8125rem;
+    line-height: 1.8;
+    color: var(--color-muted);
+  }
+
+  .tool-wip-hint a {
+    color: var(--color-ink-soft);
+    border-bottom: 1px solid var(--color-rule);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .tool-wip-hint a:hover {
+    color: var(--color-accent);
+  }
+
+  .tool-btn {
+    margin-top: 1.75rem;
+  }
+</style>

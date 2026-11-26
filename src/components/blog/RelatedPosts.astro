@@ -1,0 +1,109 @@
+---
+/**
+ * 相关文章
+ */
+import { postReadingMinutes, postUrl, type BlogPost } from '@/utils/blog';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <section class="related" aria-labelledby="related-title">
+      <div class="related-head">
+        <h2 id="related-title" class="related-title">相关阅读</h2>
+        <p class="kicker">Related</p>
+      </div>
+
+      <ul class="related-list">
+        {posts.map((post) => (
+          <li>
+            <a class="related-item" href={postUrl(post)}>
+              <span class="related-cat">{post.data.category}</span>
+              <span class="related-item-title">{post.data.title}</span>
+              <span class="related-meta">约 {postReadingMinutes(post)} 分钟</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .related {
+    margin-top: 4.5rem;
+  }
+
+  .related-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .related-title {
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+
+  .related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .related-list > li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .related-item {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+    padding-block: 1.1rem;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .related-cat {
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .related-item-title {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .related-item:hover .related-item-title {
+    color: var(--color-accent);
+  }
+
+  .related-meta {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 640px) {
+    .related-item {
+      grid-template-columns: 7rem 1fr auto;
+      align-items: baseline;
+      gap: 1.5rem;
+    }
+
+    .related-meta {
+      justify-self: end;
+    }
+  }
+</style>

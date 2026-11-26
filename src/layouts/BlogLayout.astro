@@ -1,0 +1,173 @@
+---
+/**
+ * 文章详情布局：桌面三栏（目录 / 正文 / 博客动态侧栏）
+ */
+import type { MarkdownHeading } from 'astro';
+
+import ImageZoom from '@/components/blog/ImageZoom.astro';
+import PostHeader from '@/components/blog/PostHeader.astro';
+import ReadingProgress from '@/components/blog/ReadingProgress.astro';
+import TableOfContents from '@/components/blog/TableOfContents.astro';
+import BlogSidebar from '@/components/blog/sidebar/BlogSidebar.astro';
+import { siteConfig, profile } from '@/config/site';
+import { categoryUrl } from '@/config/categories';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getWordCount } from '@/utils/reading-time';
+import { postUrl, type BlogPost } from '@/utils/blog';
+
+interface Props {
+  post: BlogPost;
+  headings: MarkdownHeading[];
+  minutes: number;
+}
+
+const { post, headings, minutes } = Astro.props;
+const { title, description, cover, tags, category, pubDate, updatedDate } = post.data;
+
+const site = Astro.site ?? new URL(siteConfig.url);
+const canonical = new URL(postUrl(post), site).href;
+const imageUrl = new URL(cover ?? siteConfig.ogImage, site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${canonical}#article`,
+      headline: title,
+      description,
+      image: [imageUrl],
+      datePublished: pubDate.toISOString(),
+      dateModified: (updatedDate ?? pubDate).toISOString(),
+      inLanguage: siteConfig.lang,
+      articleSection: category,
+      keywords: tags.join(', '),
+      wordCount: getWordCount(post.body),
+      author: {
+        '@type': 'Person',
+        name: profile.name,
+        url: new URL('/about/', site).href,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: siteConfig.name,
+        url: site.href,
+      },
+      isPartOf: { '@id': new URL('/#website', site).href },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: site.href },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: category,
+          item: new URL(categoryUrl(category), site).href,
+        },
+        { '@type': 'ListItem', position: 3, name: title, item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} image={cover ?? siteConfig.ogImage} type="article" jsonLd={jsonLd}>
+  <ReadingProgress />
+
+  <div class="container-page article-shell">
+    <div class="article-layout">
+      <aside class="article-toc">
+        <TableOfContents headings={headings} variant="desktop" />
+      </aside>
+
+      <article class="article-main" data-article-body>
+        <PostHeader post={post} minutes={minutes} />
+
+        <TableOfContents headings={headings} variant="mobile" />
+
+        <div class="prose" data-pagefind-body>
+          <slot />
+        </div>
+
+        <slot name="footer" />
+      </article>
+
+      <aside class="article-side">
+        <BlogSidebar currentId={post.id} />
+      </aside>
+    </div>
+  </div>
+
+  <ImageZoom />
+</BaseLayout>
+
+<style>
+  .article-shell {
+    padding-bottom: 2rem;
+  }
+
+  /* 移动端：单栏，正文在前，侧栏落到正文下方 */
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 3rem;
+  }
+
+  .article-toc {
+    display: none;
+  }
+
+  .article-main {
+    min-width: 0;
+    max-width: 46rem;
+  }
+
+  .article-side {
+    min-width: 0;
+  }
+
+  /* 平板：隐藏左侧目录（收进正文上方的折叠块），保留右侧信息栏 */
+  @media (min-width: 1024px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1fr) 272px;
+      column-gap: 2rem;
+      padding-top: 3.5rem;
+    }
+
+    .article-main {
+      max-width: none;
+    }
+
+    .article-side {
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+      align-self: start;
+      max-height: calc(100svh - var(--header-height) - 3rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: 0.5rem;
+    }
+  }
+
+  /* 桌面：目录 | 正文 | 信息栏 */
+  @media (min-width: 1200px) {
+    .article-layout {
+      grid-template-columns: 176px minmax(0, 1fr) 272px;
+      column-gap: 1.5rem;
+    }
+
+    .article-toc {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+      align-self: start;
+      max-height: calc(100svh - var(--header-height) - 3rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: 0.5rem;
+    }
+  }
+</style>

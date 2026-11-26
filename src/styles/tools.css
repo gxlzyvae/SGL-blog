@@ -1,0 +1,160 @@
+/**
+ * 工具页共用的表单 / 结果样式
+ * ---------------------------------------------------------------
+ * 四个计算器是不同的组件，Astro 的 scoped style 不会跨组件生效，
+ * 所以这组基础样式放在全局，保证所有工具页的控件外观一致。
+ */
+
+.tool-panel {
+  max-width: 40rem;
+}
+
+.tool-form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.tool-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.tool-field-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+}
+
+.tool-field-input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background-color: var(--color-card);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.2s var(--ease-editorial);
+}
+
+.tool-field-input:focus {
+  outline: none;
+  border-color: var(--color-ink);
+}
+
+.tool-field-hint {
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.tool-result {
+  margin-top: 2rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-card);
+}
+
+.tool-result-title {
+  margin-bottom: 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.tool-result dl {
+  margin: 0;
+}
+
+.tool-result-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: 0.875rem;
+}
+
+.tool-result-row:last-child {
+  border-bottom: 0;
+}
+
+.tool-result-row dt {
+  color: var(--color-muted);
+}
+
+.tool-result-row dd {
+  margin: 0;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool-result-row.is-primary dd {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+
+.tool-result-row.is-negative dd {
+  color: var(--color-accent);
+}
+
+.tool-result-note {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--color-accent);
+}
+
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.25rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+  background-color: var(--color-ink);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  color: var(--color-paper);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-editorial),
+    border-color 0.2s var(--ease-editorial);
+}
+
+.tool-btn:hover {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.tool-btn-ghost {
+  background-color: transparent;
+  color: var(--color-ink-soft);
+  border-color: var(--color-rule);
+}
+
+.tool-btn-ghost:hover {
+  background-color: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.tool-note {
+  margin-top: 2rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--color-rule);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--color-muted);
+}

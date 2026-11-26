@@ -1,0 +1,202 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getArchives, postReadingMinutes, postUrl } from '@/utils/blog';
+import { formatMonthDay, formatMonthNumber, formatISO } from '@/utils/date';
+
+const archives = await getArchives();
+const total = archives.reduce((sum, year) => sum + year.count, 0);
+const years = archives.length;
+---
+
+<PageLayout
+  title="归档"
+  description="按年份和月份浏览全部文章。"
+  eyebrow="Archives / 归档"
+  lead={`${total} 篇文章，横跨 ${years} 个年份。按发布时间倒序排列，月份旁边的数字是该月文章数。`}
+>
+  {
+    archives.length > 0 ? (
+      <div class="archive">
+        {archives.map((year) => (
+          <section class="archive-year" aria-labelledby={`year-${year.year}`}>
+            <header class="archive-year-head">
+              <h2 id={`year-${year.year}`} class="archive-year-number">
+                {year.year}
+              </h2>
+              <span class="archive-year-count">{year.count} 篇</span>
+            </header>
+
+            <div class="archive-months">
+              {year.months.map((month) => (
+                <div class="archive-month">
+                  <h3 class="archive-month-title">
+                    {formatMonthNumber(month.monthIndex)}
+                    <span class="archive-month-count">{month.posts.length} 篇</span>
+                  </h3>
+                  <ul class="archive-list">
+                    {month.posts.map((post) => (
+                      <li>
+                        <a href={postUrl(post)} class="archive-item">
+                          <time datetime={formatISO(post.data.pubDate)} class="archive-date">
+                            {formatMonthDay(post.data.pubDate)}
+                          </time>
+                          <span class="archive-title">{post.data.title}</span>
+                          <span class="archive-cat">{post.data.category}</span>
+                          <span class="archive-time">约 {postReadingMinutes(post)} 分钟</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <p class="archive-empty">还没有文章。</p>
+    )
+  }
+</PageLayout>
+
+<style>
+  .archive {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  .archive-year {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    border-top: 1px solid var(--color-ink);
+    padding-top: 1.5rem;
+  }
+
+  .archive-year-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .archive-year-number {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-year-count {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-months {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .archive-month-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .archive-month-count {
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .archive-list li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .archive-item {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+    padding-block: 0.95rem;
+  }
+
+  .archive-date {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-title {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .archive-item:hover .archive-title {
+    color: var(--color-accent);
+  }
+
+  .archive-cat,
+  .archive-time {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .archive-empty {
+    padding: 4rem 0;
+    text-align: center;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 768px) {
+    .archive-year {
+      grid-template-columns: 10rem minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .archive-year-head {
+      flex-direction: column;
+      gap: 0.4rem;
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+      align-self: start;
+    }
+
+    .archive-item {
+      grid-template-columns: 3.5rem minmax(0, 1fr) 6rem 5rem;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .archive-cat,
+    .archive-time {
+      justify-self: end;
+    }
+
+    .archive-time {
+      white-space: nowrap;
+    }
+  }
+</style>

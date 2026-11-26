@@ -1,0 +1,244 @@
+---
+import Tag from '@/components/common/Tag.astro';
+import { categories } from '@/config/categories';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getPostsByCategory, postReadingMinutes, postUrl, type BlogPost } from '@/utils/blog';
+import { formatDot, formatISO } from '@/utils/date';
+
+export async function getStaticPaths() {
+  // 四个分类都生成页面，没有文章时展示空状态
+  return categories.map((meta) => ({
+    params: { category: meta.slug },
+    props: { meta },
+  }));
+}
+
+interface Props {
+  meta: (typeof categories)[number];
+}
+
+const { meta } = Astro.props;
+const posts = await getPostsByCategory(meta.name);
+
+const otherCategories = categories.filter((category) => category.slug !== meta.slug);
+const description = `${meta.name}：${meta.description} 共 ${posts.length} 篇文章。`;
+
+// 供列表使用的标签集合
+const tagSet = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagSet.set(tag, (tagSet.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagSet.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<PageLayout
+  title={meta.name}
+  description={description}
+  eyebrow={`Categories / ${meta.slug}`}
+  lead={meta.description}
+>
+  <Fragment slot="actions">
+    <span class="cat-count">{posts.length} 篇文章</span>
+  </Fragment>
+
+  {
+    posts.length > 0 ? (
+      <div class="cat-layout">
+        <div class="cat-posts">
+          {posts.map((post: BlogPost) => (
+            <article class="cat-post">
+              <div class="cat-post-head">
+                <a class="cat-post-title" href={postUrl(post)}>
+                  {post.data.title}
+                </a>
+                <div class="cat-post-meta">
+                  <time datetime={formatISO(post.data.pubDate)}>{formatDot(post.data.pubDate)}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>约 {postReadingMinutes(post)} 分钟</span>
+                </div>
+              </div>
+              <p class="cat-post-desc">{post.data.description}</p>
+              {post.data.tags.length > 0 && (
+                <ul class="cat-post-tags">
+                  {post.data.tags.map((tag) => (
+                    <li>
+                      <Tag name={tag} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
+        </div>
+
+        <aside class="cat-aside">
+          {tags.length > 0 && (
+            <>
+              <p class="kicker">本分类标签</p>
+              <ul class="cat-tag-list">
+                {tags.map(([name, count]) => (
+                  <li>
+                    <Tag name={name} count={count} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          <p class="kicker cat-other-title">其他分类</p>
+          <ul class="cat-other-list">
+            {otherCategories.map((category) => (
+              <li>
+                <a href={`/categories/${category.slug}/`}>{category.name}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    ) : (
+      <div class="cat-empty">
+        <p class="cat-empty-title">这个分类还没有文章</p>
+        <p class="cat-empty-desc">它已经建好了，等第一篇文章写完之后就会出现在这里。</p>
+        <div class="cat-empty-actions">
+          <a class="btn" href="/blog/">浏览全部文章</a>
+          <a class="btn btn-ghost" href="/categories/">返回分类</a>
+        </div>
+      </div>
+    )
+  }
+</PageLayout>
+
+<style>
+  .cat-count {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cat-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .cat-posts {
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .cat-post {
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .cat-post-title {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+    transition: color 0.2s var(--ease-editorial);
+    text-wrap: balance;
+  }
+
+  .cat-post-title:hover {
+    color: var(--color-accent);
+  }
+
+  .cat-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cat-post-desc {
+    margin-top: 0.7rem;
+    max-width: 42rem;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--color-ink-soft);
+  }
+
+  .cat-post-tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+  }
+
+  .cat-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cat-tag-list,
+  .cat-other-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .cat-other-title {
+    margin-top: 1.5rem;
+  }
+
+  .cat-other-list {
+    flex-direction: column;
+    gap: 0.55rem;
+    align-items: flex-start;
+  }
+
+  .cat-other-list a {
+    font-size: 0.875rem;
+    color: var(--color-ink-soft);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .cat-other-list a:hover {
+    color: var(--color-accent);
+  }
+
+  .cat-empty {
+    padding: 4rem 1rem;
+    text-align: center;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .cat-empty-title {
+    font-size: 1.5rem;
+  }
+
+  .cat-empty-desc {
+    margin: 0.6rem 0 1.75rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .cat-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 1024px) {
+    .cat-layout {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      gap: 4rem;
+    }
+  }
+</style>

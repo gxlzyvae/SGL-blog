@@ -1,0 +1,280 @@
+---
+/**
+ * 侧栏：年度写作日历
+ * ---------------------------------------------------------------
+ * 以周为列、周一为行首，统计每天的发文数量（数据来自 blog-stats.ts）。
+ * 有多个年份时显示年份切换按钮（纯前端切换，不额外请求）。
+ */
+import SidebarSection from './SidebarSection.astro';
+import type { YearActivity } from '@/utils/blog-stats';
+
+interface Props {
+  activities: YearActivity[];
+  currentYear: number;
+}
+
+const { activities, currentYear } = Astro.props;
+
+// 默认显示当前年份；万一当前年份没有数据，退回到最近一个有数据的年份
+const defaultYear = activities.some((activity) => activity.year === currentYear)
+  ? currentYear
+  : (activities[0]?.year ?? currentYear);
+---
+
+<SidebarSection title="写作记录" titleEn="Writing activity">
+  <div class="activity" data-activity>
+    {
+      activities.length > 1 && (
+        <div class="cal-years" role="group" aria-label="选择年份">
+          {activities.map((activity) => (
+            <button
+              type="button"
+              class:list={['cal-year', activity.year === defaultYear && 'is-active']}
+              data-year-tab={activity.year}
+              aria-pressed={activity.year === defaultYear}
+            >
+              {activity.year}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      activities.map((activity) => (
+        <div class="cal-panel" data-year-panel={activity.year} hidden={activity.year !== defaultYear}>
+          <div class="cal-scroll">
+            <div class="cal-months">
+              {activity.monthLabels.map((label, index) => {
+                const next = activity.monthLabels[index + 1];
+                const span = (next?.column ?? activity.weeks.length) - label.column;
+                return (
+                  <span class="cal-month" style={`grid-column: ${label.column + 1} / span ${span}`}>
+                    {label.name}
+                  </span>
+                );
+              })}
+            </div>
+
+            <div
+              class="cal-grid"
+              role="img"
+              aria-label={`${activity.year} 年共发布 ${activity.total} 篇，分布在 ${activity.activeDays} 天`}
+            >
+              {activity.weeks.map((week) =>
+                week.map((day) =>
+                  day.inYear ? (
+                    <span class:list={['cal-day', `lv-${day.level}`]} data-tip={day.tip} />
+                  ) : (
+                    <span class="cal-day is-outside" aria-hidden="true" />
+                  ),
+                ),
+              )}
+            </div>
+          </div>
+
+          <p class="cal-meta">
+            {activity.year} 年 · {activity.total} 篇 · {activity.activeDays} 天有更新
+          </p>
+        </div>
+      ))
+    }
+
+    <div class="cal-legend">
+      <span class="cal-legend-label">少</span>
+      <span class="cal-day lv-0" aria-hidden="true"></span>
+      <span class="cal-day lv-1" aria-hidden="true"></span>
+      <span class="cal-day lv-2" aria-hidden="true"></span>
+      <span class="cal-day lv-3" aria-hidden="true"></span>
+      <span class="cal-day lv-4" aria-hidden="true"></span>
+      <span class="cal-legend-label">多</span>
+    </div>
+  </div>
+</SidebarSection>
+
+<style>
+  .activity {
+    /* 单栏 / 移动端：53 周 × 6px ≈ 317px，放得下 */
+    --cal-cell: 5px;
+    --cal-gap: 1px;
+  }
+
+  .cal-years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .cal-year {
+    padding: 0.1rem 0.4rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    background-color: transparent;
+    border: 1px solid var(--color-rule);
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial),
+      background-color 0.2s var(--ease-editorial);
+  }
+
+  .cal-year:hover {
+    color: var(--color-ink);
+    border-color: var(--color-muted);
+  }
+
+  .cal-year.is-active {
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .cal-scroll {
+    overflow-x: auto;
+    overflow-y: visible;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .cal-months {
+    display: grid;
+    grid-auto-columns: var(--cal-cell);
+    grid-auto-flow: column;
+    column-gap: var(--cal-gap);
+    margin-bottom: 0.25rem;
+    font-size: 0.5625rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--color-muted);
+  }
+
+  .cal-month {
+    grid-row: 1;
+    white-space: nowrap;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cal-cell));
+    grid-auto-columns: var(--cal-cell);
+    grid-auto-flow: column;
+    gap: var(--cal-gap);
+    width: max-content;
+  }
+
+  .cal-day {
+    display: block;
+    width: var(--cal-cell);
+    height: var(--cal-cell);
+    border-radius: 1px;
+    background-color: var(--color-paper-deep);
+    transition:
+      background-color 0.2s var(--ease-editorial),
+      transform 0.15s var(--ease-editorial);
+  }
+
+  .cal-day.is-outside {
+    background-color: transparent;
+  }
+
+  .cal-day.lv-0 {
+    background-color: color-mix(in oklab, var(--color-rule) 55%, var(--color-paper-deep));
+  }
+
+  .cal-day.lv-1 {
+    background-color: color-mix(in oklab, var(--color-accent) 25%, var(--color-paper-deep));
+  }
+
+  .cal-day.lv-2 {
+    background-color: color-mix(in oklab, var(--color-accent) 48%, var(--color-paper-deep));
+  }
+
+  .cal-day.lv-3 {
+    background-color: color-mix(in oklab, var(--color-accent) 72%, var(--color-paper-deep));
+  }
+
+  .cal-day.lv-4 {
+    background-color: var(--color-accent);
+  }
+
+  /* 格子很小，悬停时放大一点并显示日期提示 */
+  .cal-day[data-tip] {
+    position: relative;
+    cursor: default;
+  }
+
+  .cal-day[data-tip]:hover {
+    transform: scale(1.6);
+    z-index: 5;
+  }
+
+  .cal-day[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 5px);
+    translate: -50% 0;
+    padding: 0.2rem 0.4rem;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.625rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  .cal-meta {
+    margin-top: 0.55rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal-legend {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 0.6rem;
+  }
+
+  .cal-legend-label {
+    font-size: 0.5625rem;
+    color: var(--color-muted);
+    margin-inline: 0.1rem;
+  }
+
+  /* 单栏时侧栏较宽，用大一点的格子；变成 272px 窄侧栏后必须缩回 4px */
+  @media (min-width: 1024px) {
+    .activity {
+      --cal-cell: 4px;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-activity]');
+
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-year-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-year-panel]')];
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        const year = tab.dataset.yearTab;
+
+        for (const other of tabs) {
+          const active = other === tab;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', String(active));
+        }
+
+        for (const panel of panels) {
+          panel.hidden = panel.dataset.yearPanel !== year;
+        }
+      });
+    }
+  }
+</script>

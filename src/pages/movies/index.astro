@@ -1,0 +1,272 @@
+---
+/**
+ * 电影推荐：精选 + 全部电影（分类 / 标签 / 搜索筛选）
+ * 数据全部来自 src/content/movies/，页面不写死任何电影。
+ */
+import FeaturedMovies from '@/components/movies/FeaturedMovies.astro';
+import MovieFilter from '@/components/movies/MovieFilter.astro';
+import MovieGrid from '@/components/movies/MovieGrid.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import {
+  collectGenreStats,
+  collectTagStats,
+  getFeaturedMovies,
+  getMovies,
+} from '@/utils/movies';
+
+const movies = await getMovies();
+const genres = collectGenreStats(movies);
+const tags = collectTagStats(movies);
+const featured = getFeaturedMovies(movies);
+const sampleCount = movies.filter((movie) => movie.data.sample).length;
+
+const description = '个人电影推荐：值得反复观看的电影，以及每部片子的一句话推荐理由。';
+---
+
+<PageLayout
+  title="电影推荐"
+  description={description}
+  eyebrow="Movies"
+  lead="有些电影值得反复观看，有些故事值得慢慢回味。"
+>
+  <FeaturedMovies movies={featured} />
+
+  <section class="all-movies" data-movies-index aria-labelledby="all-title">
+    <header class="section-head">
+      <h2 id="all-title" class="section-title">
+        全部电影
+        <span class="section-count">{movies.length}</span>
+      </h2>
+      {
+        sampleCount > 0 && (
+          <p class="section-note">
+            其中 {sampleCount} 部标注为「示例」：影片资料为真实信息，推荐语与观影感受是待替换的占位文本。
+          </p>
+        )
+      }
+    </header>
+
+    <MovieFilter genres={genres} tags={tags} total={movies.length} />
+
+    <p class="status" data-movies-status aria-live="polite">共 {movies.length} 部</p>
+
+    <MovieGrid movies={movies} />
+
+    <div class="empty" data-movies-empty hidden>
+      <p class="empty-title">没有匹配的电影</p>
+      <p class="empty-hint">换一个分类或标签，或者清除筛选重新看看。</p>
+      <button type="button" class="btn" data-movies-reset-empty>清除筛选</button>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-movies-index]');
+
+  if (root) {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-movie]')];
+    const genreButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-movie-genre]')];
+    const tagButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-movie-tag]')];
+    const searchInput = root.querySelector<HTMLInputElement>('[data-movies-search]');
+    const resetButton = root.querySelector<HTMLButtonElement>('[data-movies-reset]');
+    const resetEmptyButton = root.querySelector<HTMLButtonElement>('[data-movies-reset-empty]');
+    const statusEl = root.querySelector<HTMLElement>('[data-movies-status]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-movies-empty]');
+
+    const activeTags = new Set<string>();
+    let activeGenre = 'all';
+    let query = '';
+
+    const genreChips = new Map(genreButtons.map((button) => [button.dataset.movieGenre ?? '', button]));
+    const tagChips = new Map(tagButtons.map((button) => [button.dataset.movieTag ?? '', button]));
+
+    const readUrl = (): void => {
+      const params = new URLSearchParams(window.location.search);
+
+      const genre = params.get('genre');
+      if (genre && genreChips.has(genre)) activeGenre = genre;
+
+      for (const tag of params.get('tag')?.split(',').filter(Boolean) ?? []) {
+        if (tagChips.has(tag)) activeTags.add(tag);
+      }
+
+      const queryParam = params.get('q')?.trim() ?? '';
+      if (queryParam) {
+        query = queryParam.toLowerCase();
+        if (searchInput) searchInput.value = queryParam;
+      }
+    };
+
+    const writeUrl = (): void => {
+      const params = new URLSearchParams();
+      if (activeGenre !== 'all') params.set('genre', activeGenre);
+      if (activeTags.size > 0) params.set('tag', [...activeTags].join(','));
+      const trimmed = searchInput?.value.trim() ?? '';
+      if (trimmed) params.set('q', trimmed);
+
+      const search = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search ? `?${search}` : ''}`,
+      );
+    };
+
+    const matches = (card: HTMLElement): boolean => {
+      if (activeGenre !== 'all') {
+        const genres = (card.dataset.genres ?? '').split('|');
+        if (!genres.includes(activeGenre)) return false;
+      }
+
+      if (activeTags.size > 0) {
+        const tags = (card.dataset.tags ?? '').split('|');
+        if (!tags.some((tag) => activeTags.has(tag))) return false;
+      }
+
+      if (query && !(card.dataset.search ?? '').includes(query)) return false;
+
+      return true;
+    };
+
+    const apply = (): void => {
+      let matched = 0;
+
+      for (const card of cards) {
+        const hit = matches(card);
+        card.hidden = !hit;
+        if (hit) matched += 1;
+      }
+
+      const hasFilter = activeGenre !== 'all' || activeTags.size > 0 || query.length > 0;
+
+      if (statusEl) {
+        statusEl.textContent = hasFilter
+          ? `筛选结果 ${matched} 部 · 共 ${cards.length} 部`
+          : `共 ${cards.length} 部`;
+      }
+
+      if (emptyEl) emptyEl.hidden = matched !== 0;
+      if (resetButton) resetButton.hidden = !hasFilter;
+
+      for (const [key, button] of genreChips) {
+        const active = key === activeGenre;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+
+      for (const [key, button] of tagChips) {
+        const active = activeTags.has(key);
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+    };
+
+    const reset = (): void => {
+      activeGenre = 'all';
+      activeTags.clear();
+      query = '';
+      if (searchInput) searchInput.value = '';
+      writeUrl();
+      apply();
+    };
+
+    for (const [key, button] of genreChips) {
+      button.addEventListener('click', () => {
+        if (key === 'all') activeGenre = 'all';
+        else activeGenre = activeGenre === key ? 'all' : key;
+
+        writeUrl();
+        apply();
+      });
+    }
+
+    for (const [key, button] of tagChips) {
+      button.addEventListener('click', () => {
+        if (activeTags.has(key)) activeTags.delete(key);
+        else activeTags.add(key);
+
+        writeUrl();
+        apply();
+      });
+    }
+
+    let searchTimer: number | undefined;
+    searchInput?.addEventListener('input', () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => {
+        query = searchInput.value.trim().toLowerCase();
+        writeUrl();
+        apply();
+      }, 160);
+    });
+
+    resetButton?.addEventListener('click', reset);
+    resetEmptyButton?.addEventListener('click', reset);
+
+    readUrl();
+    apply();
+  }
+</script>
+
+<style>
+  .section-head {
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+    line-height: 1.25;
+  }
+
+  .section-count {
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-note {
+    max-width: 46rem;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .status {
+    margin-bottom: 1.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty {
+    margin-top: 2rem;
+    padding-block: 4rem;
+    border-top: 1px solid var(--color-rule);
+    text-align: center;
+  }
+
+  .empty-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--color-ink);
+  }
+
+  .empty-hint {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .empty .btn {
+    margin-top: 1.5rem;
+  }
+</style>

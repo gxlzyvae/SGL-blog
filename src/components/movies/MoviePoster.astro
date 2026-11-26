@@ -1,0 +1,71 @@
+---
+/**
+ * 电影海报：2:3 竖版，没有海报时用统一的占位样式
+ */
+interface Props {
+  poster?: string;
+  title: string;
+  /** 首屏精选使用 eager 加载 */
+  priority?: boolean;
+  sizes?: string;
+}
+
+const { poster, title, priority = false, sizes = '(min-width: 1024px) 20vw, 45vw' } = Astro.props;
+---
+
+{
+  poster ? (
+    <img
+      class="movie-poster"
+      src={poster}
+      alt={`《${title}》的占位海报`}
+      width="600"
+      height="900"
+      sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+    />
+  ) : (
+    <div class="movie-poster movie-poster-empty" role="img" aria-label={`《${title}》暂无海报`}>
+      <span class="poster-mark" aria-hidden="true">
+        {title.slice(0, 1)}
+      </span>
+      <span class="poster-note">暂无海报</span>
+    </div>
+  )
+}
+
+<style>
+  .movie-poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    background-color: var(--color-paper-deep);
+  }
+
+  .movie-poster-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-paper-deep);
+    color: var(--color-muted);
+  }
+
+  .poster-mark {
+    font-family: var(--font-serif);
+    font-size: 2.75rem;
+    line-height: 1;
+    color: var(--color-rule);
+  }
+
+  .poster-note {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--color-muted);
+  }
+</style>

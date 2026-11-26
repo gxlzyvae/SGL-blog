@@ -1,0 +1,248 @@
+---
+import { footerLinks, siteConfig, profile } from '@/config/site';
+
+interface Props {
+  copyrightYears: string;
+}
+
+const { copyrightYears } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="container-page">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="footer-wordmark" href="/">{siteConfig.name}</a>
+        <p class="footer-tagline">{siteConfig.tagline}</p>
+        <p class="footer-desc">{siteConfig.description}</p>
+        <a class="footer-rss" href={siteConfig.rssPath}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="6.5" cy="17.5" r="1.8" fill="currentColor"></circle>
+            <path
+              d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"></path>
+          </svg>
+          订阅 RSS
+        </a>
+      </div>
+
+      {
+        footerLinks.map((group) => (
+          <nav class="footer-col" aria-label={group.title}>
+            <h2 class="footer-col-title">{group.title}</h2>
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+
+      <div class="footer-col">
+        <h2 class="footer-col-title">联系</h2>
+        <ul>
+          {
+            profile.email.trim() && (
+              <li>
+                <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              </li>
+            )
+          }
+          {
+            profile.github.trim() && (
+              <li>
+                <a href={profile.github} target="_blank" rel="noopener noreferrer">
+                  GitHub
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <a href="/friends/">友链</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">
+        <span>&copy; {copyrightYears} {siteConfig.name}</span>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <span>用 Astro 构建，Markdown 写作</span>
+      </p>
+      <a class="to-top" href="#top" aria-label="返回页面顶部">
+        回到顶部
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M12 19V5M6 11l6-6 6 6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--color-rule);
+    background-color: color-mix(in oklab, var(--color-paper-deep) 55%, var(--color-paper));
+    font-size: 0.875rem;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding-block: 3.5rem 3rem;
+  }
+
+  .footer-brand {
+    max-width: 24rem;
+  }
+
+  .footer-wordmark {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .footer-tagline {
+    margin-top: 0.4rem;
+    color: var(--color-ink-soft);
+  }
+
+  .footer-desc {
+    margin-top: 1rem;
+    color: var(--color-muted);
+    line-height: 1.7;
+    font-size: 0.8125rem;
+  }
+
+  .footer-rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.25rem;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .footer-rss:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .footer-rss svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .footer-col-title {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-col a {
+    color: var(--color-ink-soft);
+    transition: color 0.2s var(--ease-editorial);
+    overflow-wrap: anywhere;
+  }
+
+  .footer-col a:hover {
+    color: var(--color-accent);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+
+  .footer-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .footer-dot {
+    color: var(--color-rule);
+  }
+
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-ink-soft);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .to-top:hover {
+    color: var(--color-accent);
+  }
+
+  .to-top svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  @media (min-width: 640px) {
+    .footer-top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-top {
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 3rem;
+      padding-block: 4.5rem 3.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .footer-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

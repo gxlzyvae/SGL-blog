@@ -1,0 +1,64 @@
+---
+/**
+ * 单个工具页：/ecommerce-tools/{slug}/
+ * 已上线的工具渲染对应计算器，未上线的显示「开发中」。
+ */
+import AffiliateCommission from '@/components/ecommerce-tools/calculators/AffiliateCommission.astro';
+import DiscountCalculator from '@/components/ecommerce-tools/calculators/DiscountCalculator.astro';
+import PriceCalculator from '@/components/ecommerce-tools/calculators/PriceCalculator.astro';
+import ProductProfit from '@/components/ecommerce-tools/calculators/ProductProfit.astro';
+import ToolWip from '@/components/ecommerce-tools/ToolWip.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import {
+  ecommerceTools,
+  getToolCategory,
+  type EcommerceTool,
+} from '@/config/ecommerce-tools';
+
+const calculators: Record<string, any> = {
+  'product-profit': ProductProfit,
+  'price-calculator': PriceCalculator,
+  'discount-calculator': DiscountCalculator,
+  'affiliate-commission': AffiliateCommission,
+};
+
+export async function getStaticPaths() {
+  return ecommerceTools.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: EcommerceTool;
+}
+
+const { tool } = Astro.props;
+const category = getToolCategory(tool.category);
+const Calculator = tool.status === 'ready' ? calculators[tool.slug] : undefined;
+---
+
+<PageLayout
+  title={tool.name}
+  description={tool.description}
+  eyebrow={category ? `${category.name} / 电商工具` : '电商工具'}
+  lead={tool.description}
+>
+  <a slot="actions" class="tool-back" href="/ecommerce-tools/">← 全部工具</a>
+
+  {Calculator ? <Calculator /> : <ToolWip tool={tool} />}
+</PageLayout>
+
+<style>
+  .tool-back {
+    font-size: 0.8125rem;
+    letter-spacing: 0.03em;
+    color: var(--color-muted);
+    white-space: nowrap;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .tool-back:hover {
+    color: var(--color-accent);
+  }
+</style>

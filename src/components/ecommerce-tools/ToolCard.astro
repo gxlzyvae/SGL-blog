@@ -1,0 +1,149 @@
+---
+/**
+ * 工具矩形板块：整块可点击，右上角显示上线状态
+ */
+import { toolIcon } from '@/components/ecommerce-tools/tool-icons';
+import { toolPath, type EcommerceTool } from '@/config/ecommerce-tools';
+
+interface Props {
+  tool: EcommerceTool;
+}
+
+const { tool } = Astro.props;
+const searchKey = `${tool.name} ${tool.nameEn} ${tool.description}`.toLowerCase();
+---
+
+<article
+  class:list={['tool-card', tool.status === 'wip' && 'is-wip']}
+  data-tool
+  data-search={searchKey}
+>
+  <div class="tool-top">
+    <span class="tool-icon" set:html={toolIcon(tool.icon)} />
+    {tool.status === 'wip' && <span class="tool-badge">开发中</span>}
+  </div>
+
+  <h3 class="tool-name">
+    <a href={toolPath(tool.slug)}>{tool.name}</a>
+  </h3>
+
+  <p class="tool-desc">{tool.description}</p>
+
+  <span class="tool-enter" aria-hidden="true">
+    进入工具
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17 17 7M9 7h8v8"></path>
+    </svg>
+  </span>
+</article>
+
+<style>
+  .tool-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-height: 12rem;
+    padding: 1.25rem 1.3rem 1.1rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-card);
+    transition:
+      border-color 0.2s var(--ease-editorial),
+      background-color 0.2s var(--ease-editorial);
+  }
+
+  .tool-card:hover {
+    border-color: var(--color-ink-soft);
+    background-color: var(--color-paper-deep);
+  }
+
+  .tool-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .tool-icon {
+    display: inline-flex;
+    color: var(--color-ink-soft);
+  }
+
+  .tool-icon :global(svg) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .is-wip .tool-icon {
+    color: var(--color-muted);
+  }
+
+  .tool-badge {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .tool-name {
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+  }
+
+  .tool-name a {
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .tool-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .tool-card:hover .tool-name a {
+    color: var(--color-accent);
+  }
+
+  .tool-desc {
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .is-wip .tool-desc {
+    color: var(--color-muted);
+    opacity: 0.85;
+  }
+
+  .tool-enter {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 0.3rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .tool-enter svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    transition: translate 0.2s var(--ease-editorial);
+  }
+
+  .tool-card:hover .tool-enter {
+    color: var(--color-accent);
+  }
+
+  .tool-card:hover .tool-enter svg {
+    translate: 2px -2px;
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+/**
+ * 图片组件（public 目录中的静态封面）
+ * ---------------------------------------------------------------
+ * - 始终输出 width/height，避免布局偏移
+ * - 如果同目录存在「xxx-800.webp」这样的半尺寸变体，则自动输出 srcset，移动端只下载小图
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  src: string;
+  alt: string;
+  /** 原始宽度（用于 img 属性与 srcset 描述符） */
+  width: number;
+  /** 原始高度 */
+  height: number;
+  sizes?: string;
+  /** object-position，控制裁切焦点 */
+  position?: string;
+  /** 首屏图片使用 eager 加载 */
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  sizes = '100vw',
+  position,
+  priority = false,
+  class: className,
+} = Astro.props;
+
+const variantCache = new Map<string, boolean>();
+
+function hasHalfSize(file: string): boolean {
+  if (!file.startsWith('/')) return false;
+  if (!/\.(webp|jpe?g|png|avif)$/i.test(file)) return false;
+
+  const cached = variantCache.get(file);
+  if (cached !== undefined) return cached;
+
+  const halfPath = file.replace(/\.(webp|jpe?g|png|avif)$/i, '-800.$1');
+  const exists = fs.existsSync(path.join(process.cwd(), 'public', halfPath.replace(/^\//, '')));
+  variantCache.set(file, exists);
+  return exists;
+}
+
+const half = src.replace(/\.(webp|jpe?g|png|avif)$/i, '-800.$1');
+const srcset = hasHalfSize(src) ? `${half} ${Math.round(width / 2)}w, ${src} ${width}w` : undefined;
+---
+
+<img
+  src={src}
+  srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  width={width}
+  height={height}
+  alt={alt}
+  loading={priority ? 'eager' : 'lazy'}
+  decoding={priority ? 'sync' : 'async'}
+  fetchpriority={priority ? 'high' : undefined}
+  style={position ? `object-position: ${position}` : undefined}
+  class={className}
+/>

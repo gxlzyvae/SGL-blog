@@ -1,0 +1,59 @@
+---
+/**
+ * 瀑布流网格：CSS 多列实现，图片保持原始比例，不需要 JavaScript 计算
+ */
+import PhotoCard from '@/components/photos/PhotoCard.astro';
+import type { Photo } from '@/config/photos';
+
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+---
+
+<div class="photo-grid" data-photo-grid>
+  {photos.map((photo) => <PhotoCard photo={photo} />)}
+</div>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-photo-grid]');
+
+  if (grid) {
+    for (const img of grid.querySelectorAll<HTMLImageElement>('.photo-img')) {
+      const trigger = img.closest<HTMLElement>('.photo-trigger');
+      if (!trigger) continue;
+
+      const markLoaded = () => trigger.classList.add('is-loaded');
+      const markFailed = () => trigger.classList.add('is-error');
+
+      if (img.complete && img.naturalWidth > 0) {
+        markLoaded();
+      } else {
+        img.addEventListener('load', markLoaded, { once: true });
+        img.addEventListener('error', markFailed, { once: true });
+      }
+    }
+  }
+</script>
+
+<style>
+  .photo-grid {
+    columns: 2;
+    column-gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .photo-grid {
+      columns: 3;
+      column-gap: 1.15rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .photo-grid {
+      columns: 4;
+      column-gap: 1.25rem;
+    }
+  }
+</style>
