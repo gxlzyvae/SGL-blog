@@ -49,7 +49,7 @@ export const siteConfig = {
   description:
     '苏格拉没有底、记录日常，写一些东西，长期更新。',
   /** 站点地址：部署后请改成你的真实域名（会用于 canonical、sitemap、RSS） */
-  url: 'https://your-domain.com',
+  url: 'https://sgl-blog.2830286858.workers.dev',
   /** 默认语言 */
   lang: 'zh-CN',
   /** html lang 属性（Pagefind 会读取它来判断中文分词） */

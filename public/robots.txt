@@ -5,4 +5,4 @@ Allow: /
 Disallow: /search/
 
 # 部署到自定义域名后，请把下面一行改成你的真实域名
-Sitemap: https://your-domain.com/sitemap-index.xml
+Sitemap: https://sgl-blog.2830286858.workers.dev/sitemap-index.xml
