@@ -15,6 +15,8 @@ export const movieGenres = [
   '动作',
   '喜剧',
   '纪录片',
+  '动画',
+  '奇幻',
 ] as const;
 
 export type MovieGenre = (typeof movieGenres)[number];

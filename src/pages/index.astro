@@ -5,16 +5,19 @@ import Hero from '@/components/home/Hero.astro';
 import LatestPosts from '@/components/home/LatestPosts.astro';
 import { siteConfig, profile } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getCategoryStats, getFeaturedPosts, getLatestPosts, getPosts } from '@/utils/blog';
-import { formatDot } from '@/utils/date';
+import { getCategoryStats, getFeaturedPosts, getLatestPosts } from '@/utils/blog';
+import { getSiteStats } from '@/utils/stats';
 
-const posts = await getPosts();
 const featured = await getFeaturedPosts(3);
+const mainPost = featured[0];
 const featuredIds = featured.map((post) => post.id);
+
+/** 右栏「最新文章」：最近更新 3 篇，排除左侧主推，避免同一篇出现两次 */
+const recent = mainPost ? await getLatestPosts(3, [mainPost.id]) : [];
+
 const latest = await getLatestPosts(4, featuredIds);
 const categoryStats = await getCategoryStats();
-
-const latestDate = posts[0] ? formatDot(posts[0].data.pubDate) : '—';
+const siteStats = await getSiteStats();
 
 const site = Astro.site ?? new URL(siteConfig.url);
 const jsonLd = {
@@ -49,10 +52,10 @@ const jsonLd = {
 ---
 
 <BaseLayout title={siteConfig.name} description={siteConfig.description} jsonLd={jsonLd}>
-  <Hero postCount={posts.length} categoryCount={categoryStats.length} latestDate={latestDate} />
+  <Hero />
 
   <div class="container-page">
-    <FeaturedPosts posts={featured} />
+    {mainPost && <FeaturedPosts main={mainPost} recent={recent} stats={siteStats} />}
     <LatestPosts posts={latest} />
     <CategoryGrid categories={categoryStats} />
   </div>

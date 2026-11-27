@@ -1,0 +1,230 @@
+---
+/**
+ * 首页「本期推荐」右栏顶部的站点数据面板
+ * ---------------------------------------------------------------
+ * 除访客量外的所有数字都在构建时算好（见 utils/stats.ts），是真实内容统计。
+ * 访客量是运行时数据，由不蒜子（busuanzi）提供：
+ * - 本地预览（localhost / 127.0.0.1）不加载第三方脚本，直接显示「—」
+ * - 线上加载失败或超时同样回落成「—」，不会显示假的数字
+ */
+import Tag from '@/components/common/Tag.astro';
+import type { SiteStats } from '@/utils/stats';
+
+interface Props {
+  stats: SiteStats;
+}
+
+const { stats } = Astro.props;
+
+const wordLabel =
+  stats.wordCount >= 10000
+    ? `${(stats.wordCount / 10000).toFixed(1)} 万`
+    : stats.wordCount.toLocaleString('zh-CN');
+
+const numbers = [
+  { value: stats.postCount.toLocaleString('zh-CN'), label: '文章' },
+  { value: stats.categoryCount.toLocaleString('zh-CN'), label: '分类' },
+  { value: stats.tagCount.toLocaleString('zh-CN'), label: '标签' },
+  { value: wordLabel, label: '字数' },
+];
+---
+
+<aside class="site-stats" aria-label="站点数据">
+  <p class="kicker stats-heading">Site index</p>
+
+  <dl class="stats-grid">
+    {
+      numbers.map((item) => (
+        <div class="stat">
+          <dt class="stat-label">{item.label}</dt>
+          <dd class="stat-value tabular">{item.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <dl class="stats-rows">
+    <div class="stat-row">
+      <dt>最近更新</dt>
+      <dd class="tabular" title={stats.lastUpdatedTitle}>{stats.lastUpdated}</dd>
+    </div>
+    <div class="stat-row">
+      <dt>访客</dt>
+      <dd class="tabular" data-visitor>
+        <span id="busuanzi_value_site_uv" data-visitor-value>—</span>
+      </dd>
+    </div>
+  </dl>
+
+  {
+    stats.topTags.length > 0 && (
+      <div class="stats-tags">
+        <p class="kicker stats-tags-label">热门标签</p>
+        <ul class="stats-tag-list">
+          {stats.topTags.map((tag) => (
+            <li>
+              <Tag name={tag.name} count={tag.count} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</aside>
+
+<script is:inline>
+  (function () {
+    var value = document.getElementById('busuanzi_value_site_uv');
+    if (!value) return;
+
+    // 本地预览不统计，也不加载第三方脚本
+    var host = location.hostname;
+    var isLocal =
+      !host ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '0.0.0.0' ||
+      /\.local$/.test(host);
+
+    if (isLocal) {
+      value.textContent = '—';
+      value.title = '本地预览不统计';
+      return;
+    }
+
+    var timer = setTimeout(function () {
+      if (!/\d/.test(value.textContent || '')) {
+        value.textContent = '—';
+        value.title = '访客统计暂时不可用';
+      }
+    }, 4000);
+
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+    script.onerror = function () {
+      clearTimeout(timer);
+      value.textContent = '—';
+      value.title = '访客统计暂时不可用';
+    };
+    script.onload = function () {
+      clearTimeout(timer);
+    };
+    document.head.appendChild(script);
+  })();
+</script>
+
+<style>
+  .site-stats {
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .stats-heading {
+    color: var(--color-muted);
+  }
+
+  /* 四个大数字：2 × 2 */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+    margin: 1.1rem 0 0;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .stat-value {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .stat-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  /* 两行明细 */
+  .stats-rows {
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .stat-row dt {
+    color: var(--color-muted);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .stat-row dd {
+    margin: 0;
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+
+  .stats-tags {
+    margin-top: 1.25rem;
+  }
+
+  .stats-tags-label {
+    color: var(--color-muted);
+    margin-bottom: 0.65rem;
+  }
+
+  .stats-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 平板：整宽展示时 2×2 会被拉得太散，改成一行四列 */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem 1.5rem;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+    }
+
+    .stats-rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    /* 两行并排时不再左右撑满，标签和数值挨着更紧凑 */
+    .stat-row {
+      justify-content: flex-start;
+      gap: 0.75rem;
+    }
+  }
+</style>

@@ -3,10 +3,8 @@
  * 单个工具页：/ecommerce-tools/{slug}/
  * 已上线的工具渲染对应计算器，未上线的显示「开发中」。
  */
-import AffiliateCommission from '@/components/ecommerce-tools/calculators/AffiliateCommission.astro';
 import DiscountCalculator from '@/components/ecommerce-tools/calculators/DiscountCalculator.astro';
-import PriceCalculator from '@/components/ecommerce-tools/calculators/PriceCalculator.astro';
-import ProductProfit from '@/components/ecommerce-tools/calculators/ProductProfit.astro';
+import TikTokPricing from '@/components/ecommerce-tools/calculators/TikTokPricing.astro';
 import ToolWip from '@/components/ecommerce-tools/ToolWip.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import {
@@ -16,10 +14,8 @@ import {
 } from '@/config/ecommerce-tools';
 
 const calculators: Record<string, any> = {
-  'product-profit': ProductProfit,
-  'price-calculator': PriceCalculator,
+  'tiktok-pricing': TikTokPricing,
   'discount-calculator': DiscountCalculator,
-  'affiliate-commission': AffiliateCommission,
 };
 
 export async function getStaticPaths() {

@@ -1,40 +1,80 @@
 ---
 /**
- * 首页精选文章：一篇主推 + 两篇次要，杂志式不对称布局
+ * 首页精选文章：左侧一篇主推 + 右栏（站点数据面板 + 最新三篇）
+ * ---------------------------------------------------------------
+ * 右栏结构：
+ *   SiteStats（文章 / 分类 / 标签 / 字数 / 最近更新 / 访客 / 热门标签）
+ *   最新三篇（紧凑索引式列表，固定高度 + 鼠标滚轮，滚动条隐藏）
+ *   查看全部 →
+ *
+ * 这三篇用「日期 + 标题 + 分类」的索引行，而不是带封面的大卡片：
+ * 右栏只有约 330px 宽，封面卡一张就占满滚动区，失去"滚轮浏览"的意义。
  */
 import SectionTitle from '@/components/common/SectionTitle.astro';
 import PostCard from '@/components/blog/PostCard.astro';
-import type { BlogPost } from '@/utils/blog';
+import SiteStatsPanel from '@/components/home/SiteStats.astro';
+import { postUrl, postReadingMinutes, type BlogPost } from '@/utils/blog';
+import { formatDot } from '@/utils/date';
+import type { SiteStats } from '@/utils/stats';
 
 interface Props {
-  posts: BlogPost[];
+  main: BlogPost;
+  /** 最近更新的文章（最多 3 篇） */
+  recent: BlogPost[];
+  stats: SiteStats;
 }
 
-const { posts } = Astro.props;
-const [main, ...rest] = posts;
-const sidePosts = rest.slice(0, 2);
+const { main, recent, stats } = Astro.props;
 ---
 
-{
-  main && (
-    <section class="featured" aria-labelledby="featured-title">
-      <SectionTitle eyebrow="精选 / Featured" title="本期推荐" id="featured-title" />
+<section class="featured" aria-labelledby="featured-title">
+  <SectionTitle eyebrow="精选 / Featured" title="本期推荐" id="featured-title" />
 
-      <div class:list={['featured-grid', sidePosts.length > 0 && 'has-side']}>
-        <PostCard post={main} variant="main" priority featuredBadge />
+  <div class="featured-grid">
+    <div class="featured-main">
+      <PostCard post={main} variant="main" priority featuredBadge />
+    </div>
 
-        {sidePosts.length > 0 && (
-          <div class="featured-side">
-            <p class="kicker side-heading">Also in this issue</p>
-            {sidePosts.map((post) => (
-              <PostCard post={post} variant="side" />
-            ))}
+    <div class="featured-side">
+      <SiteStatsPanel stats={stats} />
+
+      {
+        recent.length > 0 && (
+          <div class="side-recent">
+            <p class="kicker side-heading">最新文章 / Latest</p>
+
+            <div
+              class="side-scroll"
+              data-side-scroll
+              tabindex="0"
+              role="group"
+              aria-label="最近更新的文章，可滚动"
+            >
+              <ul class="side-list">
+                {recent.map((post) => (
+                  <li class="side-item">
+                    <a class="side-link" href={postUrl(post)}>
+                      <span class="side-date tabular">{formatDot(post.data.pubDate)}</span>
+                      <span class="side-title">{post.data.title}</span>
+                      <span class="side-meta">
+                        {post.data.category} · 约 {postReadingMinutes(post)} 分钟
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <a class="side-more" href="/blog/">
+              查看全部文章
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
-        )}
-      </div>
-    </section>
-  )
-}
+        )
+      }
+    </div>
+  </div>
+</section>
 
 <style>
   .featured {
@@ -45,15 +85,153 @@ const sidePosts = rest.slice(0, 2);
     display: grid;
     grid-template-columns: 1fr;
     gap: 2.5rem;
+    align-items: start;
+  }
+
+  .featured-main {
+    min-width: 0;
   }
 
   .side-heading {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.5rem;
     color: var(--color-muted);
   }
 
+  /* 固定高度 + 滚轮滚动；滚动条隐藏，底部渐隐提示还有内容 */
+  .side-scroll {
+    max-height: 12rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 94%, transparent 100%);
+  }
+
+  .side-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .side-scroll:focus-visible {
+    outline: 1px solid var(--color-rule);
+    outline-offset: 4px;
+  }
+
+  .side-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .side-item + .side-item {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .side-link {
+    display: block;
+    padding-block: 0.7rem;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .side-date {
+    display: block;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .side-title {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .side-meta {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+
+  .side-link:hover .side-title {
+    color: var(--color-accent);
+  }
+
+  .side-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.15rem;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .side-more:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* 手机：取消固定高度，三篇直接展开。
+     页面内嵌滚动在触屏上会和页面滚动抢手势，也没有滚动条提示，宁可让页面变长 */
+  @media (max-width: 639px) {
+    .side-scroll {
+      max-height: none;
+      overflow: visible;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
+  /* 平板：整宽展示，三篇并排成三列，一次看完 */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .side-scroll {
+      max-height: none;
+      overflow: visible;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .side-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .side-item + .side-item {
+      border-top: 0;
+      padding-left: 1.5rem;
+      border-left: 1px solid var(--color-rule);
+    }
+
+    .side-link {
+      padding-block: 0;
+    }
+  }
+
+  /* 触屏设备没有滚轮：落到桌面断点（如 iPad 1024px）时把滚动区放高一些，
+     三篇基本一次看全，同时保持右栏和左侧主推的高度不至于失衡 */
+  @media (pointer: coarse) and (min-width: 1024px) {
+    .side-scroll {
+      max-height: 16rem;
+    }
+  }
+
   @media (min-width: 1024px) {
-    .featured-grid.has-side {
+    .featured-grid {
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
       gap: 3.5rem;
     }

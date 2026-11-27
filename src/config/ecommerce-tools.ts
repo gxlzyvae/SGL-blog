@@ -34,21 +34,12 @@ export interface EcommerceTool {
 
 export const ecommerceTools: EcommerceTool[] = [
   {
-    slug: 'product-profit',
-    name: '商品利润计算器',
-    nameEn: 'Product profit',
-    description: '计算商品总成本、利润额和利润率。',
+    slug: 'tiktok-pricing',
+    name: 'TikTok 定价计算器',
+    nameEn: 'TikTok pricing',
+    description: '按目标净利润率反推建议售价，并分析自定义售价的盈亏。',
     category: 'pricing',
     icon: 'calculator',
-    status: 'ready',
-  },
-  {
-    slug: 'price-calculator',
-    name: '目标售价计算器',
-    nameEn: 'Target price',
-    description: '根据目标利润率反向推算商品售价。',
-    category: 'pricing',
-    icon: 'target',
     status: 'ready',
   },
   {
@@ -70,30 +61,12 @@ export const ecommerceTools: EcommerceTool[] = [
     status: 'ready',
   },
   {
-    slug: 'affiliate-commission',
-    name: '达人佣金计算器',
-    nameEn: 'Affiliate commission',
-    description: '计算达人佣金，以及扣除佣金后的利润。',
-    category: 'marketing',
-    icon: 'users',
-    status: 'ready',
-  },
-  {
     slug: 'roas-calculator',
     name: '广告 ROAS 计算器',
     nameEn: 'ROAS',
     description: '分析广告投入产出比与回本情况。',
     category: 'marketing',
     icon: 'chart',
-    status: 'wip',
-  },
-  {
-    slug: 'platform-fees',
-    name: '平台费用计算器',
-    nameEn: 'Platform fees',
-    description: '拆分平台佣金、交易费用等运营成本。',
-    category: 'operations',
-    icon: 'wallet',
     status: 'wip',
   },
   {

@@ -1,0 +1,44 @@
+---
+/**
+ * 文章底部的标签区（正文之后、上一篇 / 下一篇之前）
+ */
+import Tag from '@/components/common/Tag.astro';
+
+interface Props {
+  tags: string[];
+}
+
+const { tags } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <section class="post-tags-block" aria-label="文章标签">
+      <p class="kicker post-tags-label">标签 / Tags</p>
+      <ul class="post-tags">
+        {tags.map((tag) => (
+          <li>
+            <Tag name={tag} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .post-tags-block {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+  }
+</style>

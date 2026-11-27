@@ -49,6 +49,21 @@ const {
 const all = await getMovies();
 const related = getRelatedMovies(movie, all);
 
+/** 观影感受支持分段与 **加粗**（先转义，再处理粗体） */
+const formatInline = (text: string): string =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+const reviewParagraphs = review
+  ? review
+      .split(/\n{2,}/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean)
+  : [];
+
 const site = Astro.site ?? new URL(siteConfig.url);
 const canonical = new URL(moviePath(movie), site).href;
 
@@ -136,8 +151,8 @@ const jsonLd = {
         <section class="detail-block">
           <h2>观影感受</h2>
           {
-            review ? (
-              <p>{review}</p>
+            reviewParagraphs.length > 0 ? (
+              reviewParagraphs.map((paragraph) => <p set:html={formatInline(paragraph)} />)
             ) : (
               <p class="placeholder">还没有写观影感受。等重看一遍再来补。</p>
             )
@@ -296,6 +311,11 @@ const jsonLd = {
 
   .detail-block {
     margin-top: 2rem;
+  }
+
+  /* 观影感受可能有多段，段间留出间距 */
+  .detail-block p + p {
+    margin-top: 0.85rem;
   }
 
   .detail-block h2 {

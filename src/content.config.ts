@@ -70,6 +70,8 @@ const movies = defineCollection({
       .regex(/^\/.+/, '海报请使用以 / 开头的 public 路径')
       .optional(),
     featured: z.boolean().default(false),
+    /** 手工排序：数字小的排前面（可选，不填则按年份倒序） */
+    order: z.number().optional(),
     description: z.string().min(1, '简介不能为空').max(400),
     /** 一句话推荐理由 */
     recommendation: z.string().min(1, '推荐理由不能为空').max(160),

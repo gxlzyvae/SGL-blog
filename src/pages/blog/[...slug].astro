@@ -1,7 +1,9 @@
 ---
 import { render } from 'astro:content';
 
+import Comments from '@/components/blog/Comments.astro';
 import PostNav from '@/components/blog/PostNav.astro';
+import PostTags from '@/components/blog/PostTags.astro';
 import RelatedPosts from '@/components/blog/RelatedPosts.astro';
 import BlogLayout from '@/layouts/BlogLayout.astro';
 import {
@@ -35,7 +37,9 @@ const minutes = postReadingMinutes(post);
   <Content />
 
   <Fragment slot="footer">
+    <PostTags tags={post.data.tags} />
     <PostNav adjacent={adjacent} />
     <RelatedPosts posts={related} />
+    <Comments slug={post.id} />
   </Fragment>
 </BlogLayout>

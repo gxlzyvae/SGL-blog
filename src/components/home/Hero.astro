@@ -3,17 +3,14 @@
  * 首页 Hero：杂志刊头式的开场
  * ---------------------------------------------------------------
  * 左：站点名大标题 + 自我介绍 + 博客定位 + 入口
- * 右：BLOG INDEX 概览面板（文章数 / 分类数 / 最近更新 / 订阅 / 关注领域）
+ * 右：人物插画 + 水墨远山 + 飞燕（三层独立图层，见下方 hero-visual）
+ *
+ * 图层顺序（z-index）：
+ *   远山 1 → 飞燕 2 → 人物 3
+ * 远山与飞燕都是透明底的水墨素材，用低透明度叠在纸面上，
+ * 边缘靠 mask 渐隐，不会出现图片矩形边界。
  */
 import { siteConfig, siteCurrentYear } from '@/config/site';
-
-interface Props {
-  postCount: number;
-  categoryCount: number;
-  latestDate: string;
-}
-
-const { postCount, categoryCount, latestDate } = Astro.props;
 
 const fullName = siteConfig.name;
 const nameBody = fullName.replace(/、$/, '');
@@ -54,45 +51,60 @@ const year = siteCurrentYear;
       </div>
     </div>
 
-    <aside class="hero-panel" aria-label="博客概览">
-      <p class="kicker">Blog index</p>
+    <div class="hero-visual">
+      <img
+        class="hero-mountains"
+        src="/images/hero-mountains.webp"
+        alt=""
+        aria-hidden="true"
+        width="1600"
+        height="569"
+        loading="lazy"
+        decoding="async"
+      />
 
-      <p class="hero-count">
-        <span class="hero-count-number">{postCount}</span>
-        <span class="hero-count-unit">篇文章<br />{categoryCount} 个分类</span>
-      </p>
+      <img
+        class="hero-swallows"
+        src="/images/hero-swallows.webp"
+        alt=""
+        aria-hidden="true"
+        width="1300"
+        height="651"
+        loading="lazy"
+        decoding="async"
+      />
 
-      <dl class="hero-stats">
-        <div class="hero-stat">
-          <dt>最近更新</dt>
-          <dd class="tabular">{latestDate}</dd>
-        </div>
-        <div class="hero-stat">
-          <dt>订阅</dt>
-          <dd><a class="hero-rss" href={siteConfig.rssPath}>RSS / Atom</a></dd>
-        </div>
-      </dl>
-
-      <p class="kicker hero-focus-label">关注 / Focus</p>
-      <ul class="hero-focus">
-        {siteConfig.focusAreas.map((area) => <li>{area}</li>)}
-      </ul>
-    </aside>
+      <img
+        class="hero-portrait"
+        src="/images/hero-portrait.webp"
+        alt="博客作者的黑白漫画肖像：短发、黑框眼镜、深色衬衫"
+        width="1000"
+        height="937"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
   </div>
 </section>
 
 <style>
   .hero {
     border-bottom: 1px solid var(--color-rule);
-    padding-block: 3.5rem 4rem;
+    padding-block: 3.5rem 3rem;
     animation: editorial-fade 0.6s var(--ease-editorial) both;
+    /* 装饰图层允许超出视觉区，但不允许撑出横向滚动条 */
+    overflow: hidden;
   }
 
   .hero-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 3rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hero-main {
+    min-width: 0;
   }
 
   .hero-topline {
@@ -171,113 +183,165 @@ const year = siteCurrentYear;
     border-color: var(--color-accent);
   }
 
-  /* ---------- 右侧索引卡 ---------- */
-  .hero-panel {
-    border: 1px solid var(--color-rule);
-    background-color: var(--color-card);
-    padding: 1.75rem;
+  /* ---------- 右侧视觉区：人物 + 远山 + 飞燕 ---------- */
+  .hero-visual {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 15rem;
+  }
+
+  .hero-visual img {
+    pointer-events: none;
+  }
+
+  /* 远山：最底层，压得很淡，靠右靠下 */
+  .hero-mountains {
+    position: absolute;
+    z-index: 1;
+    right: -16%;
+    bottom: -12%;
+    width: 145%;
+    max-width: none;
+    height: auto;
+    opacity: 0.24;
+  }
+
+  /* 飞燕：在人物与远山之间，落在画面左上留白处 */
+  .hero-swallows {
+    position: absolute;
+    z-index: 2;
+    left: -8%;
+    top: 4%;
+    width: 66%;
+    max-width: none;
+    height: auto;
+    opacity: 0.55;
+  }
+
+  /* 人物：最上层，底部渐隐 */
+  .hero-portrait {
+    position: relative;
+    z-index: 3;
+    display: block;
+    width: 100%;
+    max-width: 17rem;
+    height: auto;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 58%,
+      rgb(0 0 0 / 62%) 80%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 58%,
+      rgb(0 0 0 / 62%) 80%,
+      transparent 100%
+    );
     animation: editorial-rise 0.8s 0.12s var(--ease-editorial) both;
   }
 
-  .hero-count {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin-top: 1.1rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--color-rule);
+  /* 深色主题：纸白底的人像需要一层极淡的纸色光晕才浮得出来；
+     水墨远山与飞燕是深墨，反相后以浅墨呈现，否则会彻底看不见 */
+  :global(.dark) .hero-portrait {
+    background-image: radial-gradient(
+      44% 40% at 50% 36%,
+      rgb(248 247 244 / 78%) 0%,
+      rgb(248 247 244 / 42%) 45%,
+      rgb(248 247 244 / 0%) 76%
+    );
   }
 
-  .hero-count-number {
-    font-family: var(--font-serif);
-    font-size: 3.75rem;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
+  :global(.dark) .hero-mountains,
+  :global(.dark) .hero-swallows {
+    filter: invert(1);
   }
 
-  .hero-count-unit {
-    font-size: 0.8125rem;
-    line-height: 1.6;
-    color: var(--color-muted);
+  :global(.dark) .hero-mountains {
+    opacity: 0.12;
   }
 
-  .hero-stats {
-    margin: 0;
-    padding-block: 1.25rem;
-    border-bottom: 1px solid var(--color-rule);
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .hero-stat {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    font-size: 0.8125rem;
-  }
-
-  .hero-stat dt {
-    color: var(--color-muted);
-    letter-spacing: 0.04em;
-  }
-
-  .hero-stat dd {
-    margin: 0;
-    color: var(--color-ink-soft);
-  }
-
-  .hero-rss {
-    color: var(--color-ink-soft);
-    border-bottom: 1px solid var(--color-rule);
-    transition:
-      color 0.2s var(--ease-editorial),
-      border-color 0.2s var(--ease-editorial);
-  }
-
-  .hero-rss:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  .hero-focus-label {
-    margin-top: 1.5rem;
-    margin-bottom: 0.9rem;
-  }
-
-  .hero-focus {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.5rem;
-  }
-
-  .hero-focus li {
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: var(--color-ink-soft);
-    border: 1px solid var(--color-rule);
-    padding: 0.15rem 0.55rem;
+  :global(.dark) .hero-swallows {
+    opacity: 0.34;
   }
 
   @media (min-width: 768px) {
     .hero {
-      padding-block: 5rem 5.5rem;
+      padding-block: 5rem 4rem;
+    }
+
+    .hero-portrait {
+      max-width: 21rem;
     }
   }
 
   @media (min-width: 1024px) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.75fr);
-      gap: 4.5rem;
+    .hero {
+      padding-block: 3.25rem 2rem;
     }
 
-    .hero-panel {
-      position: sticky;
-      top: calc(var(--header-height) + 2rem);
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+      gap: 2.5rem;
+      /* 文字从顶部排起，与人物头部齐平，避免沉到画面下半部分 */
+      align-items: start;
+    }
+
+    .hero-main {
+      padding-top: 1.25rem;
+    }
+
+    .hero-visual {
+      justify-content: flex-end;
+    }
+
+    .hero-portrait {
+      max-width: 29rem;
+    }
+
+    .hero-mountains {
+      right: -13%;
+      width: 138%;
+    }
+
+    .hero-swallows {
+      left: -2%;
+      top: 6%;
+      width: 62%;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-portrait {
+      max-width: 33rem;
+    }
+
+    .hero-mountains {
+      width: 146%;
+      right: -15%;
+    }
+
+    .hero-swallows {
+      width: 66%;
+      left: -6%;
+    }
+  }
+
+  /* 手机上空间有限：只保留人物与底部山峦，飞燕隐藏 */
+  @media (max-width: 767px) {
+    .hero-swallows {
+      display: none;
+    }
+
+    .hero-mountains {
+      width: 175%;
+      right: -30%;
+      bottom: -8%;
+      opacity: 0.2;
     }
   }
 </style>

@@ -1,0 +1,778 @@
+---
+/**
+ * 文章底部评论与交流
+ * ---------------------------------------------------------------
+ * 前端是自绘的极简留言板，数据走 Waline 官方 REST API：
+ *   GET  {server}/api/comment?path=/blog/{slug}/&page=1&pageSize=10
+ *   POST {server}/api/comment          发表 / 回复
+ *   POST {server}/api/comment/{id}     点赞
+ * 评论的存储、审核、垃圾防护、管理后台全部由 Waline 提供，这里只负责呈现。
+ *
+ * - 评论内容按纯文本渲染（escape + 保留换行），不解析 Markdown / HTML
+ * - 未配置 walineServerUrl 时，表单照常展示但只读，并明确提示「服务未配置」
+ */
+import { siteConfig } from '@/config/site';
+
+interface Props {
+  /** 文章 slug，用固定路径关联评论，改标题/摘要不会丢评论 */
+  slug: string;
+}
+
+const { slug } = Astro.props;
+
+const serverURL = siteConfig.walineServerUrl.trim().replace(/\/+$/, '');
+const configured = serverURL.length > 0;
+const commentPath = `/blog/${slug}/`;
+const maxLength = 2000;
+---
+
+<section class="comments" id="comments" aria-labelledby="comments-title">
+  <header class="comments-head">
+    <p class="kicker">Comments</p>
+    <h2 id="comments-title" class="comments-title">评论与交流</h2>
+    <p class="comments-lead">欢迎留下你的想法，与我交流。</p>
+  </header>
+
+  {
+    !configured && (
+      <p class="comments-pending" data-comment-pending>
+        评论服务尚未配置：部署 Waline 服务端后，把地址填进 <code>src/config/site.ts</code> 的
+        <code>walineServerUrl</code>，重新构建即可发表留言。
+      </p>
+    )
+  }
+
+  <form
+    class="comment-form"
+    data-comment-form
+    data-server={serverURL}
+    data-path={commentPath}
+    data-max={maxLength}
+    novalidate
+  >
+    <div class="form-box">
+      <label class="field-label" for="comment-text">留言</label>
+      <textarea
+        id="comment-text"
+        class="comment-text"
+        data-comment-text
+        maxlength={maxLength}
+        rows="4"
+        placeholder="留下你的想法…"
+        readonly={!configured}
+      ></textarea>
+
+      <div class="form-meta">
+        <span class="form-counter tabular" data-comment-counter>0 / {maxLength}</span>
+        <span class="form-hint">纯文字 · 保留换行</span>
+      </div>
+
+      <div class="form-actions">
+        <div class="form-identity">
+          <span class="identity-lead">以</span>
+          <input
+            class="identity-field identity-name"
+            data-comment-nick
+            maxlength="24"
+            placeholder="昵称"
+            aria-label="昵称"
+            readonly={!configured}
+          />
+          <span class="identity-lead">留言</span>
+          <span class="identity-sep" aria-hidden="true">·</span>
+          <input
+            class="identity-field identity-mail"
+            data-comment-mail
+            type="email"
+            maxlength="80"
+            placeholder="邮箱（不公开）"
+            aria-label="邮箱"
+            readonly={!configured}
+          />
+        </div>
+
+        <button type="submit" class="btn form-submit" data-comment-submit disabled={!configured}>
+          发送留言
+        </button>
+      </div>
+
+      <p class="form-reply" data-comment-reply hidden>
+        正在回复 <span class="reply-target" data-reply-to></span>
+        <button type="button" class="reply-cancel" data-comment-cancel-reply>取消</button>
+      </p>
+    </div>
+
+    <p class="form-message" data-comment-message role="status" hidden></p>
+  </form>
+
+  <div class="comment-list" data-comment-list aria-live="polite">
+    <p class="comment-empty" data-comment-empty>还没有留言，来聊聊你的想法。</p>
+  </div>
+
+  <div class="comment-more" data-comment-more-wrap hidden>
+    <button type="button" class="comment-more-btn" data-comment-more>加载更多留言</button>
+  </div>
+
+  <p class="comment-note">发送留言后，浏览器会记住你的昵称和邮箱。</p>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-comment-form]');
+
+  if (form) {
+    const server = (form.dataset.server ?? '').replace(/\/+$/, '');
+    const path = form.dataset.path ?? '';
+    const maxLength = Number(form.dataset.max ?? 2000);
+    const api = server ? `${server}/api` : '';
+    // 是否已配置服务端（前端脚本里拿不到 frontmatter 变量，这里重新判断）
+    const enabled = server.length > 0;
+
+    const textarea = form.querySelector<HTMLTextAreaElement>('[data-comment-text]');
+    const nickInput = form.querySelector<HTMLInputElement>('[data-comment-nick]');
+    const mailInput = form.querySelector<HTMLInputElement>('[data-comment-mail]');
+    const counter = form.querySelector<HTMLElement>('[data-comment-counter]');
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-comment-submit]');
+    const message = form.querySelector<HTMLElement>('[data-comment-message]');
+    const replyBar = form.querySelector<HTMLElement>('[data-comment-reply]');
+    const replyTarget = form.querySelector<HTMLElement>('[data-reply-to]');
+    const cancelReply = form.querySelector<HTMLButtonElement>('[data-comment-cancel-reply]');
+
+    const list = document.querySelector<HTMLElement>('[data-comment-list]');
+    const emptyState = document.querySelector<HTMLElement>('[data-comment-empty]');
+    const moreWrap = document.querySelector<HTMLElement>('[data-comment-more-wrap]');
+    const moreButton = document.querySelector<HTMLButtonElement>('[data-comment-more]');
+
+    const STORAGE_NAME = 'blog:comment-name';
+    const STORAGE_MAIL = 'blog:comment-mail';
+
+    let page = 1;
+    let totalPages = 1;
+    let replyTo: { pid: number | string; rid: number | string; nick: string } | null = null;
+
+    const setMessage = (text: string, tone: 'info' | 'error' = 'info') => {
+      if (!message) return;
+      message.textContent = text;
+      message.dataset.tone = tone;
+      message.hidden = text === '';
+    };
+
+    const updateCounter = () => {
+      if (!counter || !textarea) return;
+      counter.textContent = `${textarea.value.length} / ${maxLength}`;
+    };
+
+    const formatDate = (value: string | number): string => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '';
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+
+    const plainText = (item: Record<string, unknown>): string => {
+      const orig = typeof item.orig === 'string' ? item.orig : '';
+      if (orig) return orig;
+      const html = typeof item.comment === 'string' ? item.comment : '';
+      return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
+    };
+
+    const buildComment = (item: Record<string, unknown>, isReply: boolean): HTMLElement => {
+      const article = document.createElement('article');
+      article.className = isReply ? 'comment-item is-reply' : 'comment-item';
+      article.dataset.id = String(item.objectId ?? '');
+
+      const head = document.createElement('div');
+      head.className = 'comment-head';
+
+      const name = document.createElement('span');
+      name.className = 'comment-name';
+      name.textContent = String(item.nick ?? '匿名');
+      head.append(name);
+
+      const time = document.createElement('time');
+      time.className = 'comment-time tabular';
+      time.textContent = formatDate(String(item.insertedAt ?? item.createdAt ?? ''));
+      head.append(time);
+
+      const body = document.createElement('p');
+      body.className = 'comment-body';
+      body.textContent = plainText(item).trim();
+      if (!body.textContent) body.textContent = '（空留言）';
+
+      const actions = document.createElement('div');
+      actions.className = 'comment-actions';
+
+      const likeButton = document.createElement('button');
+      likeButton.type = 'button';
+      likeButton.className = 'comment-action';
+      likeButton.dataset.commentLike = String(item.objectId ?? '');
+      const likeCount = Number(item.like ?? 0);
+      likeButton.textContent = likeCount > 0 ? `赞 ${likeCount}` : '赞';
+      actions.append(likeButton);
+
+      if (!isReply) {
+        const replyButton = document.createElement('button');
+        replyButton.type = 'button';
+        replyButton.className = 'comment-action';
+        replyButton.dataset.commentReply = String(item.objectId ?? '');
+        replyButton.dataset.commentNick = String(item.nick ?? '');
+        replyButton.textContent = '回复';
+        actions.append(replyButton);
+      }
+
+      article.append(head, body, actions);
+      return article;
+    };
+
+    const renderList = (items: Record<string, unknown>[], append: boolean) => {
+      if (!list) return;
+      if (!append) list.querySelectorAll('.comment-item').forEach((el) => el.remove());
+
+      const roots = items.filter((item) => !Number(item.pid));
+      const replies = items.filter((item) => Number(item.pid));
+
+      for (const root of roots) {
+        list.append(buildComment(root, false));
+        for (const reply of replies.filter((item) => String(item.pid) === String(root.objectId))) {
+          list.append(buildComment(reply, true));
+        }
+      }
+
+      const hasItems = Boolean(list.querySelector('.comment-item'));
+      if (emptyState) emptyState.hidden = hasItems;
+    };
+
+    const fetchPage = async (targetPage: number): Promise<Record<string, unknown>[]> => {
+      const url = new URL(`${api}/comment`);
+      url.searchParams.set('path', path);
+      url.searchParams.set('page', String(targetPage));
+      url.searchParams.set('pageSize', '10');
+      url.searchParams.set('sortBy', 'insertedAt_desc');
+
+      const response = await fetch(url, { headers: { accept: 'application/json' } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const json = (await response.json()) as Record<string, unknown>;
+      const data = Array.isArray(json.data) ? (json.data as Record<string, unknown>[]) : [];
+      totalPages = Number(json.totalPages ?? 1) || 1;
+      return data;
+    };
+
+    const refresh = async (targetPage = 1) => {
+      if (!api) return;
+      try {
+        const data = await fetchPage(targetPage);
+        renderList(data, false);
+        page = targetPage;
+        if (moreWrap) moreWrap.hidden = page >= totalPages;
+      } catch {
+        setMessage('留言加载失败，请稍后刷新重试。', 'error');
+      }
+    };
+
+    // 昵称 / 邮箱记忆
+    try {
+      if (nickInput && !nickInput.value) nickInput.value = localStorage.getItem(STORAGE_NAME) ?? '';
+      if (mailInput && !mailInput.value) mailInput.value = localStorage.getItem(STORAGE_MAIL) ?? '';
+    } catch {
+      /* localStorage 不可用时忽略 */
+    }
+
+    textarea?.addEventListener('input', updateCounter);
+    updateCounter();
+
+    cancelReply?.addEventListener('click', () => {
+      replyTo = null;
+      if (replyBar) replyBar.hidden = true;
+    });
+
+    // 回复 / 点赞按钮在列表里（表单之外），所以挂在 document 上做事件委托
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+
+      const replyTrigger = target.closest<HTMLElement>('[data-comment-reply]');
+      if (replyTrigger && enabled) {
+        replyTo = {
+          pid: replyTrigger.dataset.commentReply ?? '',
+          rid: replyTrigger.dataset.commentReply ?? '',
+          nick: replyTrigger.dataset.commentNick ?? '',
+        };
+        if (replyBar) replyBar.hidden = false;
+        if (replyTarget) replyTarget.textContent = replyTo.nick || '这条留言';
+        textarea?.focus();
+        return;
+      }
+
+      const likeTrigger = target.closest<HTMLButtonElement>('[data-comment-like]');
+      if (likeTrigger && enabled) {
+        void (async () => {
+          try {
+            const response = await fetch(`${api}/comment/${likeTrigger.dataset.commentLike}`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ like: true }),
+            });
+            const json = (await response.json()) as Record<string, unknown>;
+            const data = (json.data ?? {}) as Record<string, unknown>;
+            const next = Number(data.like ?? 0);
+            likeTrigger.textContent = next > 0 ? `赞 ${next}` : '赞';
+            likeTrigger.disabled = true;
+          } catch {
+            setMessage('点赞失败，请稍后重试。', 'error');
+          }
+        })();
+      }
+    });
+
+    moreButton?.addEventListener('click', () => {
+      void (async () => {
+        try {
+          const data = await fetchPage(page + 1);
+          renderList(data, true);
+          page += 1;
+          if (moreWrap) moreWrap.hidden = page >= totalPages;
+        } catch {
+          setMessage('加载更多失败，请稍后重试。', 'error');
+        }
+      })();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!enabled || !textarea || !nickInput || !mailInput) return;
+
+      const comment = textarea.value.trim();
+      const nick = nickInput.value.trim();
+      const mail = mailInput.value.trim();
+
+      if (!comment) {
+        setMessage('先写点什么再发送吧。', 'error');
+        textarea.focus();
+        return;
+      }
+      if (!nick) {
+        setMessage('请填写昵称。', 'error');
+        nickInput.focus();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+        setMessage('请填写有效的邮箱（不会公开显示）。', 'error');
+        mailInput.focus();
+        return;
+      }
+
+      void (async () => {
+        if (submitButton) submitButton.disabled = true;
+        try {
+          const payload: Record<string, unknown> = {
+            comment,
+            nick,
+            mail,
+            url: new URL(path, window.location.origin).href,
+          };
+          if (replyTo) {
+            // Waline 的 pid / rid 是数字字段，这里统一转成数字再发
+            payload.pid = Number(replyTo.pid) || replyTo.pid;
+            payload.rid = Number(replyTo.rid) || replyTo.rid;
+          }
+
+          const response = await fetch(`${api}/comment`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const json = (await response.json()) as Record<string, unknown>;
+
+          if (!response.ok || json.errno) {
+            setMessage(String(json.errmsg ?? '发送失败，请稍后重试。'), 'error');
+            return;
+          }
+
+          try {
+            localStorage.setItem(STORAGE_NAME, nick);
+            localStorage.setItem(STORAGE_MAIL, mail);
+          } catch {
+            /* 忽略 */
+          }
+
+          textarea.value = '';
+          updateCounter();
+          replyTo = null;
+          if (replyBar) replyBar.hidden = true;
+
+          const status = (json.data as Record<string, unknown> | undefined)?.status;
+          setMessage(
+            status === 'waiting' ? '留言已提交，等待审核通过后显示。' : '留言已发送。',
+            'info',
+          );
+          await refresh(1);
+        } catch {
+          setMessage('发送失败，请检查网络后重试。', 'error');
+        } finally {
+          if (submitButton) submitButton.disabled = false;
+        }
+      })();
+    });
+
+    if (enabled) void refresh(1);
+  }
+</script>
+
+<style>
+  .comments {
+    margin-top: 4.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .comments-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .comments-title {
+    margin-top: 0.55rem;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .comments-lead {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .comments-pending {
+    margin-bottom: 1.25rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 2px solid var(--color-rule);
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .comments-pending code {
+    padding: 0 0.2rem;
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+  }
+
+  /* ---------- 留言表单 ---------- */
+  .form-box {
+    padding: 1rem 1.1rem 0.9rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-card);
+    transition: border-color 0.2s var(--ease-editorial);
+  }
+
+  .form-box:focus-within {
+    border-color: var(--color-ink-soft);
+  }
+
+  .field-label {
+    display: none;
+  }
+
+  .comment-text {
+    display: block;
+    width: 100%;
+    min-height: 6.5rem;
+    padding: 0.35rem 0.15rem;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.85;
+    color: var(--color-ink);
+    resize: vertical;
+  }
+
+  .comment-text::placeholder {
+    color: var(--color-muted);
+  }
+
+  .comment-text:focus {
+    outline: none;
+  }
+
+  .comment-text[readonly] {
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
+  .form-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.35rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .form-counter {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .form-hint {
+    color: var(--color-muted);
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .form-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .identity-lead {
+    white-space: nowrap;
+  }
+
+  .identity-sep {
+    color: var(--color-rule);
+  }
+
+  .identity-field {
+    width: auto;
+    min-width: 3.5rem;
+    max-width: 11rem;
+    padding: 0.05rem 0.15rem;
+    border: 0;
+    border-bottom: 1px dashed var(--color-rule);
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    transition:
+      border-color 0.2s var(--ease-editorial),
+      color 0.2s var(--ease-editorial);
+  }
+
+  .identity-field::placeholder {
+    color: var(--color-muted);
+  }
+
+  .identity-field:focus {
+    outline: none;
+    border-bottom-color: var(--color-accent);
+  }
+
+  .identity-field:read-only {
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
+  .identity-mail {
+    min-width: 7rem;
+  }
+
+  .form-submit {
+    margin-left: auto;
+    padding: 0.45rem 1.1rem;
+  }
+
+  .form-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .form-reply {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .reply-target {
+    color: var(--color-accent);
+  }
+
+  .reply-cancel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    border-bottom: 1px solid var(--color-rule);
+    cursor: pointer;
+  }
+
+  .form-message {
+    margin-top: 0.7rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+  }
+
+  .form-message[data-tone='error'] {
+    color: var(--color-accent);
+  }
+
+  /* ---------- 留言列表 ---------- */
+  /* 这些节点由脚本动态生成，没有 Astro 的 scoped 属性，必须用 :global() */
+  .comment-list :global(.comment-item) {
+    padding-block: 1.15rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .comment-list :global(.comment-item.is-reply) {
+    margin-left: 1.5rem;
+    padding-left: 1rem;
+    border-top: 0;
+    border-left: 1px solid var(--color-rule);
+  }
+
+  .comment-list :global(.comment-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .comment-list :global(.comment-name) {
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+
+  .comment-list :global(.comment-time) {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .comment-list :global(.comment-body) {
+    margin-top: 0.45rem;
+    font-size: 0.875rem;
+    line-height: 1.85;
+    color: var(--color-ink-soft);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .comment-list :global(.comment-actions) {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.55rem;
+  }
+
+  .comment-list :global(.comment-action) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .comment-list :global(.comment-action:hover) {
+    color: var(--color-accent);
+  }
+
+  .comment-list :global(.comment-action:disabled) {
+    cursor: default;
+    color: var(--color-rule);
+  }
+
+  .comment-empty {
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .comment-more {
+    margin-top: 1.25rem;
+    text-align: center;
+  }
+
+  .comment-more-btn {
+    padding: 0.45rem 1.1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial);
+  }
+
+  .comment-more-btn:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .comment-note {
+    margin-top: 1.75rem;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 640px) {
+    .comments {
+      margin-top: 3.5rem;
+    }
+
+    .form-actions {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    /* 窄屏：昵称一行、邮箱一行，去掉中间的间隔点 */
+    .form-identity {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.5rem 0.35rem;
+      width: 100%;
+    }
+
+    .identity-name {
+      max-width: none;
+    }
+
+    .identity-sep {
+      display: none;
+    }
+
+    .identity-mail {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
+
+    .form-submit {
+      margin-left: 0;
+      width: 100%;
+    }
+
+    .comment-list :global(.comment-item.is-reply) {
+      margin-left: 0.75rem;
+      padding-left: 0.75rem;
+    }
+  }
+</style>

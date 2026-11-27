@@ -1,0 +1,1161 @@
+---
+/**
+ * TikTok 定价计算器（TikProfit 定价引擎移植版）
+ * ---------------------------------------------------------------
+ * 计算逻辑完全来自 TikProfit（微信小程序「白猫TK计算器」）：
+ *   建议售价 = 单件固定成本 ÷ (1 − 比例费用合计 − 目标净利润率)
+ * 金额按整数「分」、费率按整数「基点」计算，避免浮点误差。
+ *
+ * 页面只负责收集输入和展示结果，所有公式都在 src/lib/pricing/ 里。
+ */
+import { DEFAULT_COUNTRY, COUNTRIES } from '@/lib/pricing/countries';
+import { DEMO_FORM } from '@/lib/pricing/demo';
+import {
+  formatCents,
+  formatInteger,
+  formatPercent,
+  formatPercentBps,
+  formatPriceE4,
+} from '@/lib/pricing/formatter';
+import { calculate, ROUNDING_OPTIONS } from '@/lib/pricing/pricing-engine';
+
+const country = DEFAULT_COUNTRY;
+const initial = calculate({ ...DEMO_FORM });
+
+const money = (cents: number) => `${country.symbol}${formatCents(cents)}`;
+const pricing = initial.ok ? initial.pricing : null;
+const cost = initial.ok ? initial.cost : null;
+const fees = initial.ok ? initial.fees : null;
+
+const suggestedText =
+  pricing && pricing.roundingMode === 'integer'
+    ? `${country.symbol}${formatInteger(pricing.suggestedPriceCents / 100)}`
+    : pricing
+      ? money(pricing.suggestedPriceCents)
+      : '—';
+---
+
+<div class="profit-calc" data-calc="tiktok-pricing" data-country={country.code}>
+  <!-- 目标市场 -->
+  <div class="calc-market" role="radiogroup" aria-label="目标市场">
+    <span class="calc-market-label">目标市场</span>
+    {
+      COUNTRIES.map((item) => (
+        <button
+          type="button"
+          class="calc-market-btn"
+          role="radio"
+          aria-checked={item.code === country.code ? 'true' : 'false'}
+          data-country={item.code}
+          title={`切换到${item.name}（${item.currency}）`}
+        >
+          {item.name}
+          <span class="calc-market-code">{item.currency}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="calc-layout">
+    <div class="calc-form">
+      <!-- 01 基础信息 -->
+      <section class="calc-section">
+        <header class="calc-section-head">
+          <span class="calc-index">01</span>
+          <h3 class="calc-section-title">基础信息 <span class="calc-section-en">Product</span></h3>
+          <button type="button" class="calc-reset" data-reset="product">重置</button>
+        </header>
+
+        <div class="calc-fields">
+          <label class="calc-field">
+            <span class="calc-label">销售数量</span>
+            <span class="calc-input-wrap">
+              <input
+                class="calc-input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                value={DEMO_FORM.quantity}
+                data-field="quantity"
+              />
+              <span class="calc-unit">件</span>
+            </span>
+          </label>
+
+          <label class="calc-field">
+            <span class="calc-label">单件采购成本</span>
+            <span class="calc-input-wrap">
+              <input
+                class="calc-input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value={DEMO_FORM.unitCostCny}
+                data-field="unitCostCny"
+              />
+              <span class="calc-unit">CNY</span>
+            </span>
+          </label>
+
+          <label class="calc-field">
+            <span class="calc-label">汇率 1 CNY =</span>
+            <span class="calc-input-wrap">
+              <input
+                class="calc-input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value={DEMO_FORM.exchangeRate}
+                data-field="exchangeRate"
+                data-rate
+              />
+              <span class="calc-unit" data-symbol>{country.symbol}</span>
+            </span>
+          </label>
+        </div>
+
+        <dl class="calc-subtotals">
+          <div>
+            <dt>采购成本 / 件</dt>
+            <dd data-out="unitPurchase">{cost ? money(cost.unitPurchaseCents) : '—'}</dd>
+          </div>
+          <div>
+            <dt>采购总额</dt>
+            <dd data-out="purchaseBatch">{cost ? money(cost.purchaseBatchCents) : '—'}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 02 成本明细 -->
+      <section class="calc-section">
+        <header class="calc-section-head">
+          <span class="calc-index">02</span>
+          <h3 class="calc-section-title">成本明细 <span class="calc-section-en">Cost</span></h3>
+          <button type="button" class="calc-reset" data-reset="cost">重置</button>
+        </header>
+
+        <p class="calc-group-label">物流成本</p>
+        <div class="calc-fields">
+          {
+            [
+              ['domesticLogistics', '国内物流'],
+              ['headhaulFreight', '国际头程'],
+              ['customsClearance', '清关费用'],
+              ['lastMileDelivery', '尾程配送'],
+            ].map(([field, label]) => (
+              <label class="calc-field">
+                <span class="calc-label">{label}</span>
+                <span class="calc-input-wrap">
+                  <input
+                    class="calc-input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    value={DEMO_FORM[field]}
+                    data-field={field}
+                  />
+                  <span class="calc-unit" data-symbol>{country.symbol}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+
+        <p class="calc-group-label">包装成本</p>
+        <div class="calc-fields">
+          {
+            [
+              ['productPackaging', '商品包装'],
+              ['packagingMaterials', '包装耗材'],
+            ].map(([field, label]) => (
+              <label class="calc-field">
+                <span class="calc-label">{label}</span>
+                <span class="calc-input-wrap">
+                  <input
+                    class="calc-input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    value={DEMO_FORM[field]}
+                    data-field={field}
+                  />
+                  <span class="calc-unit" data-symbol>{country.symbol}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+
+        <p class="calc-group-label">运营及其他成本</p>
+        <div class="calc-fields">
+          {
+            [
+              ['laborCost', '人工成本'],
+              ['warehousingCost', '仓储成本'],
+              ['otherCosts', '其他成本'],
+            ].map(([field, label]) => (
+              <label class="calc-field">
+                <span class="calc-label">{label}</span>
+                <span class="calc-input-wrap">
+                  <input
+                    class="calc-input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    value={DEMO_FORM[field]}
+                    data-field={field}
+                  />
+                  <span class="calc-unit" data-symbol>{country.symbol}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+
+        <dl class="calc-subtotals">
+          <div><dt>物流合计</dt><dd data-out="logistics">{cost ? money(cost.logisticsCents) : '—'}</dd></div>
+          <div><dt>包装合计</dt><dd data-out="packaging">{cost ? money(cost.packagingCents) : '—'}</dd></div>
+          <div><dt>运营合计</dt><dd data-out="operations">{cost ? money(cost.operationsCents) : '—'}</dd></div>
+          <div>
+            <dt>固定成本总额（不含广告）</dt>
+            <dd data-out="fixedCost">{cost ? money(cost.fixedCents - cost.adCostCents) : '—'}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 03 平台费用 -->
+      <section class="calc-section">
+        <header class="calc-section-head">
+          <span class="calc-index">03</span>
+          <h3 class="calc-section-title">平台费用 <span class="calc-section-en">Fees</span></h3>
+          <button type="button" class="calc-reset" data-reset="fees">重置</button>
+        </header>
+
+        <p class="calc-group-label">比例费用（按建议售价计算）</p>
+        <div class="calc-fields">
+          {
+            [
+              ['platformCommission', '平台佣金'],
+              ['transactionFee', '交易手续费'],
+              ['creatorCommission', '达人佣金'],
+              ['otherFeeRate', '其他比例费用'],
+            ].map(([field, label]) => (
+              <label class="calc-field">
+                <span class="calc-label">{label}</span>
+                <span class="calc-input-wrap">
+                  <input
+                    class="calc-input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    value={DEMO_FORM[field]}
+                    data-field={field}
+                  />
+                  <span class="calc-unit">%</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+
+        <p class="calc-group-label">固定费用（单件）</p>
+        <div class="calc-fields">
+          {
+            [
+              ['adCost', '单件广告成本'],
+              ['otherFixedCost', '其他单件固定费用'],
+            ].map(([field, label]) => (
+              <label class="calc-field">
+                <span class="calc-label">{label}</span>
+                <span class="calc-input-wrap">
+                  <input
+                    class="calc-input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    value={DEMO_FORM[field]}
+                    data-field={field}
+                  />
+                  <span class="calc-unit" data-symbol>{country.symbol}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+
+        <dl class="calc-subtotals">
+          <div><dt>比例费用合计</dt><dd data-out="feeTotal">{fees ? formatPercentBps(fees.totalBps) : '—'}</dd></div>
+          <div>
+            <dt>固定费用合计</dt>
+            <dd data-out="fixedFees">{cost ? money(cost.adCostCents + cost.otherFixedCostCents) : '—'}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 04 目标利润率 -->
+      <section class="calc-section">
+        <header class="calc-section-head">
+          <span class="calc-index">04</span>
+          <h3 class="calc-section-title">目标利润率 <span class="calc-section-en">Profit target</span></h3>
+        </header>
+
+        <div class="calc-margin">
+          <label class="calc-field calc-field-margin">
+            <span class="calc-label">目标净利润率</span>
+            <span class="calc-input-wrap calc-input-wrap-lg">
+              <input
+                class="calc-input calc-input-lg"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value={DEMO_FORM.targetMargin}
+                data-field="targetMargin"
+                data-margin-input
+              />
+              <span class="calc-unit">%</span>
+            </span>
+          </label>
+
+          <label class="calc-slider-label" for="margin-slider">
+            <span class="calc-label">拖动调节（0–99%）</span>
+            <input
+              id="margin-slider"
+              class="calc-slider"
+              type="range"
+              min="0"
+              max="99"
+              step="0.01"
+              value={DEMO_FORM.targetMargin}
+              data-margin-slider
+            />
+          </label>
+        </div>
+
+        <p class="calc-group-label">售价取整方式</p>
+        <div class="calc-rounding" role="radiogroup" aria-label="售价取整方式">
+          {
+            ROUNDING_OPTIONS.map((option) => (
+              <button
+                type="button"
+                class="calc-rounding-btn"
+                role="radio"
+                aria-checked={option.value === 'cent' ? 'true' : 'false'}
+                data-rounding={option.value}
+                title={option.label}
+              >
+                {option.name}
+                <span class="calc-rounding-step">{option.shortLabel}</span>
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 05 售价分析 -->
+      <section class="calc-section">
+        <header class="calc-section-head">
+          <span class="calc-index">05</span>
+          <h3 class="calc-section-title">售价分析 <span class="calc-section-en">Price analysis</span></h3>
+        </header>
+
+        <p class="calc-group-label">填一个你打算卖的价格，看看这单是赚还是亏</p>
+        <div class="calc-fields">
+          <label class="calc-field">
+            <span class="calc-label">我的商品售价</span>
+            <span class="calc-input-wrap">
+              <input
+                class="calc-input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value={DEMO_FORM.salePrice}
+                placeholder="例如 199.00"
+                data-sale-price
+              />
+              <span class="calc-unit" data-symbol>{country.symbol}</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="calc-analysis" data-analysis hidden>
+          <span class="calc-analysis-status" data-out="analysisStatus">—</span>
+          <span class="calc-analysis-profit" data-out="analysisProfit">—</span>
+          <span class="calc-analysis-margin" data-out="analysisMargin">—</span>
+        </div>
+        <p class="calc-analysis-hint" data-out="analysisHint">清空售价后这里不显示结果。</p>
+      </section>
+
+      <div class="tool-actions">
+        <button type="button" class="tool-btn tool-btn-ghost" data-action="demo">恢复演示数据</button>
+        <button type="button" class="tool-btn tool-btn-ghost" data-action="reset">重置数据</button>
+      </div>
+    </div>
+
+    <!-- 结果 -->
+    <aside class="calc-result" aria-live="polite">
+      <p class="calc-result-kicker">建议售价 / Suggested price</p>
+      <p class="calc-price" data-out="suggested">{suggestedText}</p>
+      <p class="calc-price-meta">
+        理论售价 <span data-out="theoretical">{pricing ? formatPriceE4(pricing.theoreticalPriceE4) : '—'}</span>
+        <span class="calc-price-hint" data-out="roundingHint"></span>
+      </p>
+
+      <p class="calc-error" data-out="error" hidden></p>
+
+      <dl class="calc-result-list">
+        <div><dt>单件固定成本</dt><dd data-out="fixedTotal">{cost ? money(cost.fixedCents) : '—'}</dd></div>
+        <div>
+          <dt>比例费用</dt>
+          <dd>
+            <span data-out="feeRate">{fees ? formatPercentBps(fees.totalBps) : '—'}</span>
+            <span class="calc-result-sub" data-out="feeAmount">{pricing ? money(pricing.feeAmountCents) : '—'}</span>
+          </dd>
+        </div>
+        <div><dt>单件净利润</dt><dd data-out="netProfit">{pricing ? money(pricing.netProfitCents) : '—'}</dd></div>
+        <div><dt>实际净利润率</dt><dd data-out="actualMargin">{pricing ? formatPercent(pricing.actualMarginPct) : '—'}</dd></div>
+        <div><dt>目标净利润率</dt><dd data-out="targetMarginOut">{pricing ? formatPercentBps(pricing.targetMarginBps) : '—'}</dd></div>
+        <div><dt>销售数量</dt><dd data-out="quantityOut">{initial.ok ? formatInteger(initial.input.quantity) : '—'}</dd></div>
+        <div><dt>整批净利润</dt><dd data-out="batchProfit">{pricing ? money(pricing.batchNetProfitCents) : '—'}</dd></div>
+        <div><dt>整批销售额</dt><dd data-out="batchRevenue">{pricing ? money(pricing.batchRevenueCents) : '—'}</dd></div>
+      </dl>
+
+      <p class="calc-result-note" data-out="zeroCost" hidden>
+        固定成本为 0，建议售价按 0 处理，利润分析仍可参考。
+      </p>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import { getCountry } from '@/lib/pricing/countries';
+  import {
+    CLEAN_FORM,
+    DEMO_FORM,
+    SECTION_RESET_FIELDS,
+    SLIDER_MAX,
+    TARGET_MONEY_FIELDS,
+    withCountry,
+    type SectionKey,
+  } from '@/lib/pricing/demo';
+  import {
+    formatCents,
+    formatInteger,
+    formatPercent,
+    formatPercentBps,
+    formatPriceE4,
+  } from '@/lib/pricing/formatter';
+  import { calculate } from '@/lib/pricing/pricing-engine';
+  import { analyzeSalePrice, parseSalePrice } from '@/lib/pricing/profit-analysis';
+  import { normalizeEditableValue, FIELD_RULES, type FieldKey } from '@/lib/pricing/validator';
+
+  const root = document.querySelector<HTMLElement>('[data-calc="tiktok-pricing"]');
+
+  if (root) {
+    let country = getCountry(root.dataset.country ?? 'SG');
+    let roundingMode: 'cent' | 'tenth' | 'integer' = 'cent';
+
+    const fieldInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-field]'));
+    const saleInput = root.querySelector<HTMLInputElement>('[data-sale-price]');
+    const marginSlider = root.querySelector<HTMLInputElement>('[data-margin-slider]');
+    const marginInput = root.querySelector<HTMLInputElement>('[data-margin-input]');
+    const analysisBox = root.querySelector<HTMLElement>('[data-analysis]');
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`);
+
+    const money = (cents: number) => `${country.symbol}${formatCents(cents)}`;
+
+    const setText = (name: string, text: string) => {
+      const el = out(name);
+      if (el) el.textContent = text;
+    };
+
+    const readForm = (): Record<string, string> => {
+      const form: Record<string, string> = {};
+      fieldInputs.forEach((input) => {
+        const field = input.dataset.field;
+        if (field) form[field] = input.value;
+      });
+      form.salePrice = saleInput?.value ?? '';
+      form.roundingMode = roundingMode;
+      return form;
+    };
+
+    const markErrors = (errors: Record<string, string>) => {
+      fieldInputs.forEach((input) => {
+        const field = input.dataset.field ?? '';
+        input.classList.toggle('is-invalid', Boolean(errors[field]));
+        input.title = errors[field] ?? '';
+      });
+      saleInput?.classList.toggle('is-invalid', Boolean(errors.salePrice));
+    };
+
+    const render = () => {
+      const form = readForm();
+      const result = calculate(form);
+      const analysis = analyzeSalePrice(form.salePrice, result.cost, result.fees);
+
+      markErrors(result.errors);
+
+      // 成本
+      if (result.cost) {
+        setText('unitPurchase', money(result.cost.unitPurchaseCents));
+        setText('purchaseBatch', money(result.cost.purchaseBatchCents));
+        setText('logistics', money(result.cost.logisticsCents));
+        setText('packaging', money(result.cost.packagingCents));
+        setText('operations', money(result.cost.operationsCents));
+        setText('fixedCost', money(result.cost.fixedCents - result.cost.adCostCents));
+        setText('fixedTotal', money(result.cost.fixedCents));
+        setText('fixedFees', money(result.cost.adCostCents + result.cost.otherFixedCostCents));
+      }
+
+      if (result.fees) {
+        setText('feeTotal', formatPercentBps(result.fees.totalBps));
+        setText('feeRate', formatPercentBps(result.fees.totalBps));
+      }
+
+      // 建议售价
+      if (result.ok) {
+        const pricing = result.pricing;
+        const suggested =
+          pricing.roundingMode === 'integer'
+            ? `${country.symbol}${formatInteger(pricing.suggestedPriceCents / 100)}`
+            : money(pricing.suggestedPriceCents);
+
+        setText('suggested', suggested);
+        setText('theoretical', `${country.symbol}${formatPriceE4(pricing.theoreticalPriceE4)}`);
+        setText(
+          'roundingHint',
+          pricing.priceWasRoundedUp ? '· 向上取整，不低于理论值' : '· 恰好落在刻度上',
+        );
+        setText('feeAmount', money(pricing.feeAmountCents));
+        setText('netProfit', money(pricing.netProfitCents));
+        setText('actualMargin', formatPercent(pricing.actualMarginPct));
+        setText('targetMarginOut', formatPercentBps(pricing.targetMarginBps));
+        setText('quantityOut', formatInteger(result.input.quantity));
+        setText('batchProfit', money(pricing.batchNetProfitCents));
+        setText('batchRevenue', money(pricing.batchRevenueCents));
+
+        const errorEl = out('error');
+        if (errorEl) errorEl.hidden = true;
+
+        const zeroCostEl = out('zeroCost');
+        if (zeroCostEl) zeroCostEl.hidden = !result.zeroCost;
+      } else {
+        setText('suggested', '—');
+        setText('roundingHint', '');
+        const errorEl = out('error');
+        if (errorEl) {
+          errorEl.hidden = false;
+          errorEl.textContent = result.error.message;
+        }
+        const zeroCostEl = out('zeroCost');
+        if (zeroCostEl) zeroCostEl.hidden = true;
+        ['feeAmount', 'netProfit', 'actualMargin', 'targetMarginOut', 'batchProfit', 'batchRevenue'].forEach(
+          (name) => setText(name, '—'),
+        );
+      }
+
+      // 售价分析
+      if (analysis.state === 'ok') {
+        if (analysisBox) analysisBox.hidden = false;
+        setText('analysisStatus', analysis.statusText);
+        setText(
+          'analysisProfit',
+          analysis.profitCents < 0
+            ? `-${money(Math.abs(analysis.profitCents))}`
+            : money(analysis.profitCents),
+        );
+        setText('analysisMargin', formatPercent(analysis.marginPct));
+        setText('analysisHint', '利润 = 售价 − 固定成本 − 售价 × 比例费用');
+        if (analysisBox) analysisBox.dataset.status = analysis.status;
+      } else {
+        if (analysisBox) {
+          analysisBox.hidden = true;
+          analysisBox.dataset.status = '';
+        }
+        setText('analysisStatus', '—');
+        setText('analysisProfit', '—');
+        setText('analysisMargin', '—');
+        setText(
+          'analysisHint',
+          analysis.state === 'invalid' ? analysis.error : '清空售价后这里不显示结果。',
+        );
+      }
+    };
+
+    // ---- 输入 ----
+    fieldInputs.forEach((input) => {
+      input.addEventListener('input', render);
+      input.addEventListener('blur', () => {
+        const field = input.dataset.field as FieldKey | undefined;
+        if (!field || !(field in FIELD_RULES)) return;
+        const normalized = normalizeEditableValue(field, input.value);
+        if (normalized !== input.value) {
+          input.value = normalized;
+          render();
+        }
+      });
+    });
+
+    saleInput?.addEventListener('input', render);
+    saleInput?.addEventListener('blur', () => {
+      const parsed = parseSalePrice(saleInput.value);
+      if (parsed.ok) {
+        saleInput.value = parsed.value.toFixed(2);
+        render();
+      }
+    });
+
+    // ---- 目标利润率滑块 ----
+    const syncMargin = (raw: string) => {
+      const value = Number(raw);
+      const safe = Number.isFinite(value) ? Math.min(SLIDER_MAX, Math.max(0, value)) : 0;
+      if (marginSlider) marginSlider.value = String(safe);
+    };
+
+    marginInput?.addEventListener('input', () => syncMargin(marginInput.value));
+    marginInput?.addEventListener('blur', () => {
+      const normalized = normalizeEditableValue('targetMargin', marginInput.value);
+      if (normalized !== marginInput.value) marginInput.value = normalized;
+      syncMargin(marginInput.value);
+      render();
+    });
+
+    marginSlider?.addEventListener('input', () => {
+      if (!marginInput) return;
+      marginInput.value = String(Math.round(Number(marginSlider.value) * 100) / 100);
+      render();
+    });
+
+    // ---- 取整方式 ----
+    root.querySelectorAll<HTMLElement>('[data-rounding]').forEach((button) => {
+      button.addEventListener('click', () => {
+        roundingMode = (button.dataset.rounding ?? 'cent') as typeof roundingMode;
+        root.querySelectorAll<HTMLElement>('[data-rounding]').forEach((item) => {
+          item.setAttribute('aria-checked', String(item === button));
+        });
+        render();
+      });
+    });
+
+    // ---- 市场切换 ----
+    root.querySelectorAll<HTMLElement>('[data-country]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = getCountry(button.dataset.country ?? 'SG');
+        if (next.code === country.code) return;
+
+        const oldRate = Number(root.querySelector<HTMLInputElement>('[data-field="exchangeRate"]')?.value ?? 0);
+        const newRate = Number(next.exchangeRate);
+
+        if (oldRate > 0 && newRate > 0) {
+          TARGET_MONEY_FIELDS.forEach((field) => {
+            const input =
+              field === 'salePrice'
+                ? saleInput
+                : root.querySelector<HTMLInputElement>(`[data-field="${field}"]`);
+            if (!input || input.value === '') return;
+            const value = Number(input.value.replace(/\s/g, ''));
+            if (Number.isFinite(value)) {
+              input.value = ((value * newRate) / oldRate).toFixed(2);
+            }
+          });
+        }
+
+        country = next;
+        const rateInput = root.querySelector<HTMLInputElement>('[data-field="exchangeRate"]');
+        if (rateInput) rateInput.value = next.exchangeRate;
+
+        root.querySelectorAll<HTMLElement>('[data-country]').forEach((item) => {
+          item.setAttribute('aria-checked', String(item === button));
+        });
+        root.querySelectorAll<HTMLElement>('[data-symbol]').forEach((item) => {
+          item.textContent = next.symbol;
+        });
+
+        render();
+      });
+    });
+
+    // ---- 重置 ----
+    const applyForm = (form: Record<string, string>) => {
+      fieldInputs.forEach((input) => {
+        const field = input.dataset.field;
+        if (field && field in form) input.value = form[field];
+      });
+      if (saleInput) saleInput.value = form.salePrice ?? '';
+      if (marginInput) marginInput.value = form.targetMargin ?? '20.00';
+      syncMargin(form.targetMargin ?? '20.00');
+      roundingMode = (form.roundingMode as typeof roundingMode) ?? 'cent';
+      root.querySelectorAll<HTMLElement>('[data-rounding]').forEach((item) => {
+        item.setAttribute('aria-checked', String(item.dataset.rounding === roundingMode));
+      });
+      render();
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-reset]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const section = button.dataset.reset as SectionKey;
+        const fields = SECTION_RESET_FIELDS[section];
+        if (!fields) return;
+        Object.entries(fields).forEach(([field, value]) => {
+          const input = root.querySelector<HTMLInputElement>(`[data-field="${field}"]`);
+          if (input && value !== undefined) input.value = value;
+        });
+        render();
+      });
+    });
+
+    root.querySelector('[data-action="demo"]')?.addEventListener('click', () => {
+      applyForm(withCountry({ ...DEMO_FORM }, country));
+    });
+
+    root.querySelector('[data-action="reset"]')?.addEventListener('click', () => {
+      applyForm(withCountry({ ...CLEAN_FORM }, country));
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .profit-calc {
+    max-width: 68rem;
+  }
+
+  /* ---------- 目标市场 ---------- */
+  .calc-market {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .calc-market-label {
+    margin-right: 0.35rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .calc-market-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease-editorial),
+      color 0.2s var(--ease-editorial);
+  }
+
+  .calc-market-btn:hover {
+    border-color: var(--color-ink-soft);
+    color: var(--color-ink);
+  }
+
+  .calc-market-btn[aria-checked='true'] {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .calc-market-code {
+    font-size: 0.625rem;
+    opacity: 0.7;
+    letter-spacing: 0.04em;
+  }
+
+  .calc-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-top: 1.5rem;
+  }
+
+  /* ---------- 分区 ---------- */
+  .calc-section {
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .calc-section:first-child {
+    padding-top: 0;
+  }
+
+  .calc-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .calc-index {
+    font-family: var(--font-serif);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+  }
+
+  .calc-section-title {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .calc-section-en {
+    margin-left: 0.3rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    text-transform: uppercase;
+  }
+
+  .calc-reset {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    border-bottom: 1px solid var(--color-rule);
+    cursor: pointer;
+    transition: color 0.2s var(--ease-editorial);
+  }
+
+  .calc-reset:hover {
+    color: var(--color-accent);
+  }
+
+  .calc-group-label {
+    margin: 1.15rem 0 0;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .calc-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    margin-top: 0.6rem;
+  }
+
+  .calc-field {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .calc-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .calc-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    background-color: var(--color-card);
+    transition: border-color 0.2s var(--ease-editorial);
+  }
+
+  .calc-input-wrap:focus-within {
+    border-color: var(--color-ink);
+  }
+
+  .calc-input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-input:focus {
+    outline: none;
+  }
+
+  .calc-input.is-invalid {
+    color: var(--color-accent);
+  }
+
+  .calc-input-wrap:has(.calc-input.is-invalid) {
+    border-color: var(--color-accent);
+  }
+
+  .calc-unit {
+    flex: none;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .calc-subtotals {
+    display: grid;
+    gap: 0.35rem;
+    margin: 1rem 0 0;
+  }
+
+  .calc-subtotals div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .calc-subtotals dt {
+    color: var(--color-muted);
+  }
+
+  .calc-subtotals dd {
+    margin: 0;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 目标利润率 ---------- */
+  .calc-margin {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.9rem;
+  }
+
+  .calc-input-wrap-lg {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .calc-input-lg {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .calc-slider-label {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .calc-slider {
+    width: 100%;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .calc-rounding {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+
+  .calc-rounding-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease-editorial),
+      color 0.2s var(--ease-editorial);
+  }
+
+  .calc-rounding-btn[aria-checked='true'] {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .calc-rounding-step {
+    font-size: 0.625rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 售价分析 ---------- */
+  .calc-analysis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+    padding: 0.75rem 0.9rem;
+    border-left: 2px solid var(--color-rule);
+  }
+
+  .calc-analysis[data-status='profit'] {
+    border-left-color: var(--color-ink);
+  }
+
+  .calc-analysis[data-status='loss'] {
+    border-left-color: var(--color-accent);
+  }
+
+  .calc-analysis-status {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .calc-analysis-profit {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-analysis-margin {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .calc-analysis-hint {
+    margin-top: 0.5rem;
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+
+  /* ---------- 结果卡 ---------- */
+  .calc-result {
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-card);
+  }
+
+  .calc-result-kicker {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .calc-price {
+    margin-top: 0.4rem;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-price-meta {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .calc-price-hint {
+    margin-left: 0.35rem;
+  }
+
+  .calc-error {
+    margin-top: 0.9rem;
+    padding: 0.6rem 0.75rem;
+    border-left: 2px solid var(--color-accent);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--color-accent);
+  }
+
+  .calc-result-list {
+    display: grid;
+    gap: 0;
+    margin: 1.1rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .calc-result-list div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.8125rem;
+  }
+
+  .calc-result-list div:last-child {
+    border-bottom: 0;
+  }
+
+  .calc-result-list dt {
+    color: var(--color-muted);
+  }
+
+  .calc-result-list dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-result-sub {
+    margin-left: 0.4rem;
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+
+  .calc-result-note {
+    margin-top: 0.9rem;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 640px) {
+    .calc-fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* 物流四项、比例费用四项正好一行，避免 3+1 的落单 */
+    .calc-fields {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .calc-layout {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .calc-result {
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+    }
+
+    .calc-margin {
+      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+      align-items: end;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .calc-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

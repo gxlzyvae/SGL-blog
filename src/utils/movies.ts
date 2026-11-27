@@ -21,11 +21,14 @@ export function moviePath(entry: MovieEntry): string {
   return `/movies/${entry.id}/`;
 }
 
-/** 已发布电影：年份倒序，同一年按片名排序，保证构建稳定 */
+/** 已发布电影：优先按 order 手工排序，未填 order 的按年份倒序排在后面 */
 export async function getMovies(): Promise<MovieEntry[]> {
   const movies = await getCollection('movies', ({ data }) => !data.draft);
 
   return movies.sort((a, b) => {
+    const orderDiff = (a.data.order ?? 1000) - (b.data.order ?? 1000);
+    if (orderDiff !== 0) return orderDiff;
+
     if (b.data.year !== a.data.year) return b.data.year - a.data.year;
     return a.data.title.localeCompare(b.data.title, 'zh-CN');
   });
