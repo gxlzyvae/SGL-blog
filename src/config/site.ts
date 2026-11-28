@@ -36,12 +36,12 @@ export const siteConfig = {
   tagline: '鲜衣怒马少年时，不负韶华行且知。',
   /** 一句话自我介绍（首页 Hero 第一段） */
   intro:
-    '深圳，[跨境电商]-创建博客的目的是记录一些值得记录的事情',
+    '我学着不去担心得太远，不计划太多反而能勇敢冒险，丰富地过每一天，快乐地看每一天！',
   /** 博客定位说明（Hero 区域的第二段文字） */
   positioning:
     '',
   /** 首页 Hero 右侧面板的关键词，只做领域标注，不堆技能栈 */
-  focusAreas: ['跨境电商', '新媒体', 'AI', '阅读'],
+  focusAreas: ['跨境电商', '生活', 'AI', '阅读'],
   /** 「关于」页的开场引语（与首页互不影响） */
   aboutIntro:
     '喜欢探索一些新鲜的玩意，希望这个博客我可以稳定的运行下去，分享一些自己觉得不错的事情，嘿嘿！！！',
@@ -104,7 +104,7 @@ export const profile: ProfileConfig = {
   /** 耐心是生活的关键！ */
   bio: '',
   /** 身份描述（显示在关于页的信息卡里） */
-  role: '生活记录者',
+  role: '斗宗强者',
   /** 所在地（显示在关于页的信息卡里） */
   location: '中国',
   /** 抖音主页（占位：请替换成你自己的主页地址） */
@@ -227,7 +227,7 @@ export const currentProjects: ProfileItem[] = [
 export const interests: ProfileItem[] = [
   {
     title: '跨境电商',
-    description: 'TK和SHOPEE东南亚电商的政策以及发展',
+    description: '工作日常琐碎分享！！！',
   },
   {
     title: 'AI与实践',
