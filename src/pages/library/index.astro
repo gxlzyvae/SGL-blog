@@ -87,6 +87,10 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
     点书脊抽书，点「翻开阅读」进阅读器：键盘左右翻页、输入页码跳转、Esc 退出，读到哪记在你这台设备上。
   </p>
 
+  <p class="shelf-note">
+    书架上的书都是我自己买的电子版，版权归作者和出版社，这里只作个人翻阅，不做分发。若你也喜欢，去买一本纸书。
+  </p>
+
   <BookCard />
   <Reader pdfBase={siteConfig.libraryPdfBase} />
 
@@ -378,6 +382,14 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
   .note-line {
     margin: 2.5rem 0 0;
     font-size: 0.82rem;
+    color: var(--color-muted);
+  }
+
+  .shelf-note {
+    max-width: 40rem;
+    margin: 0.6rem 0 0;
+    font-size: 0.76rem;
+    line-height: 1.8;
     color: var(--color-muted);
   }
 
