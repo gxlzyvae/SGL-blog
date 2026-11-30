@@ -1,0 +1,14 @@
+[
+  {
+    "AllowedOrigins": [
+      "https://sgl-blog.2830286858.workers.dev",
+      "http://localhost:4321",
+      "http://127.0.0.1:4321",
+      "http://127.0.0.1:4322"
+    ],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["Content-Range", "Accept-Ranges", "Content-Length", "ETag"],
+    "MaxAgeSeconds": 86400
+  }
+]

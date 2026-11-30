@@ -285,7 +285,7 @@ const { pdfBase } = Astro.props;
       padding: 0.7rem 1rem;
     }
 
-    .rd-title span {
+    .rd-title :global(span) {
       display: none;
     }
 
@@ -295,6 +295,13 @@ const { pdfBase } = Astro.props;
 
     .rd :global(canvas) {
       max-height: calc(100svh - 10.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rd,
+    .rd-progress i {
+      transition: none;
     }
   }
 </style>
@@ -325,6 +332,7 @@ const { pdfBase } = Astro.props;
   if (root && stage && pageBox && prevBtn && nextBtn) {
     const pdfBase = root.dataset.pdfBase ?? '';
     let pdfLib: PdfModule | null = null;
+    let lastFocus: HTMLElement | null = null;
     let doc: import('pdfjs-dist').PDFDocumentProxy | null = null;
     let task: import('pdfjs-dist').RenderTask | null = null;
     let book: ReaderBook | null = null;
@@ -415,6 +423,10 @@ const { pdfBase } = Astro.props;
       root.classList.remove('is-open');
       root.setAttribute('aria-hidden', 'true');
       document.documentElement.style.overflow = '';
+      if (lastFocus) {
+        lastFocus.focus();
+        lastFocus = null;
+      }
       if (task) {
         try {
           task.cancel();
@@ -430,6 +442,7 @@ const { pdfBase } = Astro.props;
       total = 0;
       zoom = 1;
       doc = null;
+      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (titleEl) {
         titleEl.textContent = next.title;
         const sub = document.createElement('span');
@@ -442,6 +455,10 @@ const { pdfBase } = Astro.props;
       root.classList.add('is-open');
       root.setAttribute('aria-hidden', 'false');
       document.documentElement.style.overflow = 'hidden';
+      const closeBtnEl = document.getElementById('rd-close') as HTMLButtonElement | null;
+      if (closeBtnEl) {
+        window.setTimeout(() => closeBtnEl.focus(), 80);
+      }
       sync();
 
       if (!pdfBase) {

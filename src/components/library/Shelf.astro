@@ -20,7 +20,7 @@ const spineHeight = (index: number) => 206 + (index % 4) * 8;
   <div class="top-board"></div>
   {
     groups.map((group) => (
-      <div class="bay">
+      <div class="bay" data-bay-cat={group.key}>
         <h2 class="shelf-cat">
           {group.name}
           <em>{group.books.length} 册</em>
@@ -32,6 +32,8 @@ const spineHeight = (index: number) => 206 + (index % 4) * 8;
                 type="button"
                 class="spine"
                 data-slug={book.id}
+                data-cat={book.data.category}
+                data-search={`${book.data.title} ${book.data.author} ${book.data.country} ${book.data.originalTitle ?? ''}`.toLowerCase()}
                 style={`--w:${spineWidth(book.data.pages)}px;--h:${spineHeight(index)}px;--bg:${book.data.spine};--fg:${isDarkColor(book.data.spine) ? '#f7f3ec' : '#221d17'}`}
                 aria-label={`${book.data.title}，${book.data.author}，${book.data.pages} 页，点击抽出`}
               >
@@ -154,7 +156,9 @@ const spineHeight = (index: number) => 206 + (index % 4) * 8;
     cursor: pointer;
     transition:
       transform 0.42s var(--ease-editorial),
-      box-shadow 0.42s var(--ease-editorial);
+      box-shadow 0.42s var(--ease-editorial),
+      opacity 0.32s var(--ease-editorial),
+      filter 0.32s var(--ease-editorial);
     will-change: transform;
   }
 
@@ -241,6 +245,25 @@ const spineHeight = (index: number) => 206 + (index % 4) * 8;
   .spine.is-active {
     transform: translateY(-26px);
     box-shadow: 0 22px 30px -16px rgb(0 0 0 / 0.95);
+  }
+
+  /* 检索/筛选时：不匹配的书脊退进阴影里 */
+  .spine.is-dim {
+    opacity: 0.14;
+    filter: saturate(0.35);
+    pointer-events: none;
+  }
+
+  .bay {
+    transition: opacity 0.32s var(--ease-editorial);
+  }
+
+  .bay.is-dim {
+    opacity: 0.22;
+  }
+
+  .bay.is-dim .spine {
+    pointer-events: none;
   }
 
   .plank {

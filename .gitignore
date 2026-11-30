@@ -25,5 +25,8 @@ pnpm-debug.log*
 # 设计过程文件（三个方向初稿、截图、书目原始数据，约 47 MB，不进仓库）
 design-demos/
 
+# 本机路径映射（PDF key → 本地绝对路径），含个人目录结构
+scripts/library-sources.json
+
 # Cloudflare
 .wrangler/

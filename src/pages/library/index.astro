@@ -47,6 +47,36 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
     <div><dt>最近上架</dt><dd>{stats.recent?.data.title ?? '—'}</dd></div>
   </dl>
 
+  <div class="shelf-tools">
+    <div class="find">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5"></circle>
+        <path d="m16 16 4.5 4.5"></path>
+      </svg>
+      <input
+        id="library-q"
+        type="search"
+        placeholder="书名、作者、国别"
+        aria-label="检索馆藏"
+        autocomplete="off"
+      />
+    </div>
+    <div class="cats" role="group" aria-label="按门类筛选">
+      <button type="button" class="chip" data-cat="all" aria-pressed="true">
+        全部<em>{stats.count}</em>
+      </button>
+      {
+        groups.map((group) => (
+          <button type="button" class="chip" data-cat={group.key} aria-pressed="false">
+            {group.name}
+            <em>{group.books.length}</em>
+          </button>
+        ))
+      }
+    </div>
+    <p class="result" id="library-result" aria-live="polite"></p>
+  </div>
+
   <section class="study" aria-label="书架">
     <div class="container-page">
       <Shelf groups={groups} />
@@ -86,15 +116,21 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
 
     let current: LibraryEntry | null = null;
     let currentSpine: HTMLElement | null = null;
+    let lastFocus: HTMLElement | null = null;
 
     const closeCard = () => {
       layer.classList.remove('is-open');
       layer.setAttribute('aria-hidden', 'true');
       currentSpine?.classList.remove('is-active');
+      if (lastFocus) {
+        lastFocus.focus();
+        lastFocus = null;
+      }
     };
 
     const openCard = (book: LibraryEntry, spine: HTMLElement) => {
       current = book;
+      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       currentSpine?.classList.remove('is-active');
       currentSpine = spine;
       spine.classList.add('is-active');
@@ -115,13 +151,50 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
 
       layer.classList.add('is-open');
       layer.setAttribute('aria-hidden', 'false');
-      (el.read as HTMLButtonElement | null)?.focus();
+      /* 卡片刚从 visibility:hidden 变可见，等过渡起步再 focus，否则会被忽略 */
+      window.setTimeout(() => (el.read as HTMLButtonElement | null)?.focus(), 80);
     };
 
     document.querySelectorAll<HTMLElement>('.spine').forEach((spine) => {
       spine.addEventListener('click', () => {
         const book = bySlug.get(spine.dataset.slug ?? '');
         if (book) openCard(book, spine);
+      });
+    });
+
+    /* 检索 + 门类筛选：不匹配的书脊退进阴影，不换布局 */
+    const queryEl = document.getElementById('library-q') as HTMLInputElement | null;
+    const resultEl = document.getElementById('library-result');
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.shelf-tools .chip')];
+    const spines = [...document.querySelectorAll<HTMLElement>('.spine')];
+    const bays = [...document.querySelectorAll<HTMLElement>('.bay')];
+    let activeCat = 'all';
+
+    const applyFilter = () => {
+      const query = (queryEl?.value ?? '').trim().toLowerCase();
+      let hits = 0;
+      spines.forEach((spine) => {
+        const inCat = activeCat === 'all' || spine.dataset.cat === activeCat;
+        const inQuery = !query || (spine.dataset.search ?? '').includes(query);
+        const match = inCat && inQuery;
+        spine.classList.toggle('is-dim', !match);
+        if (match) hits += 1;
+      });
+      bays.forEach((bay) => {
+        bay.classList.toggle('is-dim', activeCat !== 'all' && bay.dataset.bayCat !== activeCat);
+      });
+      if (resultEl) {
+        const active = activeCat !== 'all' || query.length > 0;
+        resultEl.textContent = !active ? '' : hits ? `找到 ${hits} 本` : '书架上没有这一本';
+      }
+    };
+
+    queryEl?.addEventListener('input', applyFilter);
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeCat = chip.dataset.cat ?? 'all';
+        chips.forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
+        applyFilter();
       });
     });
 
@@ -165,6 +238,111 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
 
   .holdings dd {
     margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shelf-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.6rem;
+    padding-block: 0 0.4rem;
+  }
+
+  .find {
+    position: relative;
+    flex: 1 1 12rem;
+    max-width: 19rem;
+  }
+
+  .find input {
+    width: 100%;
+    padding: 0.4rem 0 0.4rem 1.5rem;
+    font: inherit;
+    font-size: 0.88rem;
+    color: var(--color-ink);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: 0;
+  }
+
+  .find input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  .find input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .find input::-webkit-search-cancel-button {
+    width: 13px;
+    height: 13px;
+    /* 换掉浏览器自带的蓝色叉，用一枚灰线叉 */
+    background: var(--color-muted) center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858585' stroke-width='2'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .find input::-webkit-search-cancel-button:hover {
+    opacity: 1;
+  }
+
+  .find svg {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0.9rem;
+    height: 0.9rem;
+    transform: translateY(-50%);
+    color: var(--color-muted);
+  }
+
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.1rem;
+  }
+
+  .chip {
+    padding: 0.2rem 0;
+    font: inherit;
+    font-size: 0.84rem;
+    color: var(--color-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    box-shadow: inset 0 -1px 0 transparent;
+    transition:
+      color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .chip:hover {
+    color: var(--color-ink);
+  }
+
+  .chip[aria-pressed='true'] {
+    color: var(--color-ink);
+    box-shadow: inset 0 -1px 0 var(--color-accent);
+  }
+
+  .chip em {
+    margin-left: 0.3rem;
+    font-style: normal;
+    font-size: 0.7rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result {
+    margin: 0 0 0 auto;
+    font-size: 0.76rem;
+    color: var(--color-muted);
     font-variant-numeric: tabular-nums;
   }
 
