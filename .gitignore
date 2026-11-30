@@ -22,5 +22,8 @@ desktop.ini
 npm-debug.log*
 pnpm-debug.log*
 
+# 设计过程文件（三个方向初稿、截图、书目原始数据，约 47 MB，不进仓库）
+design-demos/
+
 # Cloudflare
 .wrangler/

@@ -70,6 +70,15 @@ export const siteConfig = {
    * 这里只放服务端地址，数据库账号、管理密钥等一律配置在服务端环境变量里。
    */
   walineServerUrl: '',
+  /**
+   * 读书馆 PDF 的地址前缀（对象存储）
+   * -------------------------------------------------------------
+   * 书在 src/content/library/*.md 里写 `pdf: books/xxx.pdf`，
+   * 真实地址 = libraryPdfBase + pdf。留空（''）= 还没接对象存储：
+   * 阅读器会显示一段说明而不是坏掉的控件。
+   * 例：'https://pdf.example.com/'（结尾要带 /）
+   */
+  libraryPdfBase: '',
 } as const;
 
 /**
@@ -167,6 +176,12 @@ export const navItems: NavItem[] = [
     match: (p) => p.startsWith('/movies'),
   },
   {
+    label: '读书馆',
+    labelEn: 'Library',
+    href: '/library/',
+    match: (p) => p.startsWith('/library'),
+  },
+  {
     label: '照片墙',
     labelEn: 'Photos',
     href: '/photos/',
@@ -194,6 +209,7 @@ export const footerLinks: { title: string; links: { label: string; href: string;
       { label: '全部文章', href: '/blog/' },
       { label: '分类', href: '/categories/' },
       { label: '归档', href: '/archives/' },
+      { label: '读书馆', href: '/library/' },
       { label: '搜索', href: '/search/' },
     ],
   },

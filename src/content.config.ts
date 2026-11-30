@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 import { categoryNames } from './config/categories';
+import { libraryCategoryKeys } from './config/library';
 import { movieGenres } from './config/movies';
 
 /**
@@ -84,4 +85,42 @@ const movies = defineCollection({
   }),
 });
 
-export const collections = { blog, movies };
+/**
+ * 读书馆集合
+ * ---------------------------------------------------------------
+ * - 文件目录：src/content/library/，一个文件一本书，文件名即稳定 id（不上 URL）
+ * - cover 指向 public/images/books/ 下的封面；pdf 是对象存储里的 key，
+ *   真实地址 = siteConfig.libraryPdfBase + pdf（见 src/config/site.ts）
+ * - 书目事实（作者 / 国别 / 初版年 / 页数）必须真实；blurb 是一句话介绍，不编造个人评分
+ * - status 留空表示没标；reading 会在书脊上挂一条缎带
+ * - draft: true 不进书架
+ */
+const library = defineCollection({
+  loader: glob({ base: './src/content/library', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string().min(1, '书名不能为空').max(80),
+    originalTitle: z.string().max(120).optional(),
+    author: z.string().min(1, '作者不能为空').max(60),
+    country: z.string().min(1, '国别不能为空').max(40),
+    year: z.number().int().min(1000).max(2100),
+    pages: z.number().int().positive().max(20000),
+    category: z.enum(libraryCategoryKeys, {
+      message: `分类必须是以下之一：${libraryCategoryKeys.join('、')}`,
+    }),
+    /** 一句话：这本书在讲什么 */
+    blurb: z.string().min(1, '一句话介绍不能为空').max(200),
+    cover: z.string().regex(/^\/.+/, '封面请使用以 / 开头的 public 路径'),
+    /** 书脊颜色：取自封面的主色，可手动改成更沉的颜色 */
+    spine: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'spine 必须是 #rrggbb 形式的颜色'),
+    /** 对象存储里的文件 key，例如 books/1984.pdf */
+    pdf: z.string().min(1),
+    /** 书架排序，数字小的排前面 */
+    order: z.number().default(999),
+    /** reading = 在读（书脊挂缎带），read = 读完，want = 想读，留空 = 不标 */
+    status: z.enum(['reading', 'read', 'want']).optional(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog, movies, library };

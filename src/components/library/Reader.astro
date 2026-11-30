@@ -1,0 +1,492 @@
+---
+/**
+ * 阅读器：pdf.js 渲染 PDF 单页，支持翻页 / 跳页 / 缩放 / 键盘 / 记住读到第几页。
+ * pdfBase 为空时（还没接对象存储）显示一段可读的说明，而不是一个坏掉的控件。
+ */
+interface Props {
+  /** PDF 地址前缀，例如 https://pdf.example.com/ ；空字符串表示尚未接入 */
+  pdfBase: string;
+}
+
+const { pdfBase } = Astro.props;
+---
+
+<div
+  class="rd"
+  id="library-reader"
+  role="dialog"
+  aria-modal="true"
+  aria-label="阅读器"
+  data-pdf-base={pdfBase}
+>
+  <div class="rd-bar">
+    <p class="rd-title" id="rd-title"></p>
+    <p class="rd-meta"><b id="rd-cur">1</b><span>/</span><span id="rd-total">—</span></p>
+  </div>
+
+  <div class="rd-stage" id="rd-stage">
+    <div class="rd-page" id="rd-page"></div>
+  </div>
+
+  <div class="rd-foot">
+    <button type="button" class="rd-btn" id="rd-prev" aria-label="上一页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"
+        ><path d="M15 5 8 12l7 7"></path></svg
+      >
+      上一页
+    </button>
+    <label class="rd-jump">
+      第
+      <input id="rd-input" value="1" inputmode="numeric" aria-label="跳到页码" />
+      页
+    </label>
+    <button type="button" class="rd-btn" id="rd-next" aria-label="下一页">
+      下一页
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"
+        ><path d="m9 5 7 7-7 7"></path></svg
+      >
+    </button>
+  </div>
+
+  <button type="button" class="rd-close" id="rd-close" aria-label="关闭阅读器">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"
+      ><path d="M6 6l12 12M18 6 6 18"></path></svg
+    >
+  </button>
+
+  <div class="rd-progress"><i id="rd-bar"></i></div>
+</div>
+
+<style>
+  .rd {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: #131210;
+    color: #e8e4dc;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.28s var(--ease-editorial),
+      visibility 0.28s;
+  }
+
+  .rd.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .rd-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem clamp(1rem, 4vw, 2.5rem);
+    border-bottom: 1px solid #2a2723;
+  }
+
+  .rd-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rd-title :global(span) {
+    margin-left: 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: #8d857a;
+  }
+
+  .rd-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin: 0;
+    font-size: 0.75rem;
+    color: #8d857a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rd-meta b {
+    color: #e8e4dc;
+    font-weight: 500;
+  }
+
+  .rd-stage {
+    display: grid;
+    place-items: center;
+    padding: clamp(0.75rem, 3vh, 2rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .rd-page {
+    position: relative;
+    display: grid;
+    place-items: center;
+    max-height: 100%;
+    background: #fdfcf9;
+    box-shadow:
+      0 18px 50px -20px rgb(0 0 0 / 0.85),
+      0 0 0 1px rgb(255 255 255 / 0.06);
+    transition: opacity 0.2s;
+  }
+
+  .rd-page.is-loading {
+    opacity: 0.35;
+  }
+
+  .rd-page.is-empty {
+    background: none;
+    box-shadow: none;
+  }
+
+  .rd :global(canvas) {
+    display: block;
+    max-height: calc(100vh - 12rem);
+    max-width: min(100%, 62rem);
+    width: auto;
+    height: auto;
+  }
+
+  .rd :global(.rd-note) {
+    max-width: 30rem;
+    margin: 0;
+    padding: 2.5rem;
+    font-size: 0.88rem;
+    line-height: 1.9;
+    color: #a29a8e;
+    text-align: center;
+  }
+
+  .rd :global(.rd-note) b {
+    color: #e8e4dc;
+    font-weight: 500;
+  }
+
+  .rd :global(.rd-note) code {
+    padding: 0.1rem 0.35rem;
+    font-size: 0.82em;
+    color: #e8e4dc;
+    background: #221f1c;
+    border-radius: 2px;
+  }
+
+  .rd-foot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4rem;
+    padding: 0.9rem 1rem 1.1rem;
+    border-top: 1px solid #2a2723;
+  }
+
+  .rd-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.2rem;
+    font: inherit;
+    font-size: 0.8rem;
+    color: #b7afa2;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .rd-btn:hover:not(:disabled) {
+    color: #f8f7f4;
+  }
+
+  .rd-btn:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  .rd-btn svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .rd-jump {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: #7d766b;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rd-jump input {
+    width: 3.1rem;
+    padding: 0.15rem 0.3rem;
+    font: inherit;
+    font-size: 0.8rem;
+    color: #f8f7f4;
+    text-align: center;
+    background: #1d1b18;
+    border: 1px solid #35312c;
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rd-jump input:focus {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .rd-close {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.6rem;
+    padding: 0.4rem;
+    color: #b7afa2;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .rd-close:hover {
+    color: #f8f7f4;
+  }
+
+  .rd-close svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .rd-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #2a2723;
+  }
+
+  .rd-progress i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--color-accent);
+    transition: width 0.2s;
+  }
+
+  @media (max-width: 640px) {
+    .rd-bar {
+      padding: 0.7rem 1rem;
+    }
+
+    .rd-title span {
+      display: none;
+    }
+
+    .rd-foot {
+      gap: 0.9rem;
+    }
+
+    .rd :global(canvas) {
+      max-height: calc(100svh - 10.5rem);
+    }
+  }
+</style>
+
+<script>
+  interface ReaderBook {
+    title: string;
+    author: string;
+    year: number;
+    pages: number;
+    pdf: string;
+    cover: string;
+  }
+
+  type PdfModule = typeof import('pdfjs-dist');
+
+  const root = document.getElementById('library-reader');
+  const stage = document.getElementById('rd-stage');
+  const pageBox = document.getElementById('rd-page');
+  const titleEl = document.getElementById('rd-title');
+  const curEl = document.getElementById('rd-cur');
+  const totalEl = document.getElementById('rd-total');
+  const inputEl = document.getElementById('rd-input') as HTMLInputElement | null;
+  const prevBtn = document.getElementById('rd-prev') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('rd-next') as HTMLButtonElement | null;
+  const barEl = document.getElementById('rd-bar');
+
+  if (root && stage && pageBox && prevBtn && nextBtn) {
+    const pdfBase = root.dataset.pdfBase ?? '';
+    let pdfLib: PdfModule | null = null;
+    let doc: import('pdfjs-dist').PDFDocumentProxy | null = null;
+    let task: import('pdfjs-dist').RenderTask | null = null;
+    let book: ReaderBook | null = null;
+    let page = 1;
+    let total = 0;
+    let zoom = 1;
+
+    const progressKey = (key: string) => `library:progress:${key}`;
+
+    const loadPdfLib = async (): Promise<PdfModule> => {
+      if (pdfLib) return pdfLib;
+      const [{ GlobalWorkerOptions, getDocument }, worker] = await Promise.all([
+        import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+      ]);
+      GlobalWorkerOptions.workerSrc = worker.default;
+      pdfLib = { GlobalWorkerOptions, getDocument } as unknown as PdfModule;
+      return pdfLib;
+    };
+
+    const sync = () => {
+      if (!root) return;
+      if (curEl) curEl.textContent = String(page);
+      if (totalEl) totalEl.textContent = total ? String(total) : '—';
+      if (inputEl) inputEl.value = String(page);
+      if (prevBtn) prevBtn.disabled = page <= 1;
+      if (nextBtn) nextBtn.disabled = total ? page >= total : true;
+      if (barEl) barEl.style.width = total ? `${((page / total) * 100).toFixed(2)}%` : '0%';
+      if (book && total > 0) {
+        try {
+          localStorage.setItem(progressKey(book.pdf), JSON.stringify({ page, total }));
+        } catch {
+          /* 隐私模式下写不进去，忽略 */
+        }
+      }
+    };
+
+    const note = (html: string) => {
+      pageBox.classList.add('is-empty');
+      pageBox.classList.remove('is-loading');
+      const p = document.createElement('p');
+      p.className = 'rd-note';
+      p.innerHTML = html;
+      pageBox.replaceChildren(p);
+    };
+
+    const renderPage = async () => {
+      if (!doc) return;
+      const current = await doc.getPage(page);
+      const availH = stage.clientHeight - 24;
+      const availW = stage.clientWidth - 24;
+      const base = current.getViewport({ scale: 1 });
+      const fit = Math.min(availH / base.height, availW / base.width) * zoom;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const viewport = current.getViewport({ scale: Math.max(0.2, fit) * dpr });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      pageBox.classList.add('is-loading');
+      if (task) {
+        try {
+          task.cancel();
+        } catch {
+          /* 上一页还没画完 */
+        }
+      }
+      task = current.render({ canvasContext: ctx, viewport, canvas });
+      await task.promise;
+      pageBox.classList.remove('is-empty');
+      pageBox.replaceChildren(canvas);
+      pageBox.classList.remove('is-loading');
+      sync();
+    };
+
+    const go = async (next: number) => {
+      if (!doc) return;
+      const target = Math.min(Math.max(1, Math.round(next) || 1), total);
+      if (target === page && pageBox.querySelector('canvas')) return;
+      page = target;
+      await renderPage();
+    };
+
+    const close = () => {
+      root.classList.remove('is-open');
+      root.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      if (task) {
+        try {
+          task.cancel();
+        } catch {
+          /* 忽略 */
+        }
+      }
+    };
+
+    const openBook = async (next: ReaderBook) => {
+      book = next;
+      page = 1;
+      total = 0;
+      zoom = 1;
+      doc = null;
+      if (titleEl) {
+        titleEl.textContent = next.title;
+        const sub = document.createElement('span');
+        sub.textContent = `${next.author} · ${next.year}`;
+        titleEl.append(sub);
+      }
+      pageBox.replaceChildren();
+      pageBox.classList.add('is-loading');
+      pageBox.classList.remove('is-empty');
+      root.classList.add('is-open');
+      root.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+      sync();
+
+      if (!pdfBase) {
+        note(
+          `PDF 还没有接上。把文件传到对象存储后，在 <code>src/config/site.ts</code> 里填 <code>libraryPdfBase</code>，这里就会直接翻页。<br />文件 key 是 <code>${next.pdf}</code>。`,
+        );
+        return;
+      }
+
+      try {
+        const lib = await loadPdfLib();
+        doc = await lib.getDocument({ url: pdfBase + next.pdf, disableRange: false }).promise;
+        total = doc.numPages;
+        const saved = localStorage.getItem(progressKey(next.pdf));
+        page = saved ? Math.min(total, Math.max(1, JSON.parse(saved).page ?? 1)) : 1;
+        await renderPage();
+      } catch {
+        note('这一本没打开。检查对象存储地址是否可访问、是否允许本站跨域读取（CORS）。');
+      }
+    };
+
+    prevBtn.addEventListener('click', () => void go(page - 1));
+    nextBtn.addEventListener('click', () => void go(page + 1));
+    if (inputEl) {
+      inputEl.addEventListener('change', () => void go(Number(inputEl.value)));
+    }
+    document.getElementById('rd-close')?.addEventListener('click', close);
+    root.addEventListener('click', (event) => {
+      if (event.target === root || event.target === stage) close();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!root.classList.contains('is-open')) return;
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowLeft') void go(page - 1);
+      if (event.key === 'ArrowRight') void go(page + 1);
+      if (event.key === '+' || event.key === '=') {
+        zoom = Math.min(2.5, zoom + 0.2);
+        void renderPage();
+      }
+      if (event.key === '-') {
+        zoom = Math.max(0.6, zoom - 0.2);
+        void renderPage();
+      }
+    });
+
+    window.LibraryReader = { open: openBook, close };
+  }
+</script>

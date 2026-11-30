@@ -1,0 +1,289 @@
+---
+/**
+ * 书架：四层（按门类），每本书是一段竖排书脊。
+ * 纯服务端渲染；点击行为在 /library/ 页面的脚本里绑定。
+ */
+import { isDarkColor, type LibraryGroup } from '@/utils/library';
+
+interface Props {
+  groups: LibraryGroup[];
+}
+
+const { groups } = Astro.props;
+
+const maxPages = Math.max(1, ...groups.flatMap((group) => group.books.map((book) => book.data.pages)));
+const spineWidth = (pages: number) => Math.round(30 + (pages / maxPages) * 34);
+const spineHeight = (index: number) => 206 + (index % 4) * 8;
+---
+
+<div class="case">
+  <div class="top-board"></div>
+  {
+    groups.map((group) => (
+      <div class="bay">
+        <h2 class="shelf-cat">
+          {group.name}
+          <em>{group.books.length} 册</em>
+        </h2>
+        <ul class="shelf">
+          {group.books.map((book, index) => (
+            <li>
+              <button
+                type="button"
+                class="spine"
+                data-slug={book.id}
+                style={`--w:${spineWidth(book.data.pages)}px;--h:${spineHeight(index)}px;--bg:${book.data.spine};--fg:${isDarkColor(book.data.spine) ? '#f7f3ec' : '#221d17'}`}
+                aria-label={`${book.data.title}，${book.data.author}，${book.data.pages} 页，点击抽出`}
+              >
+                <span class="spine-title">{book.data.title}</span>
+                <span class="spine-author">{book.data.author}</span>
+                {book.data.status === 'reading' && <span class="ribbon" aria-hidden="true" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div class="plank" />
+      </div>
+    ))
+  }
+  <div class="case-foot"></div>
+</div>
+
+<style>
+  .case {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 22px;
+  }
+
+  .case::before,
+  .case::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 22px;
+    background: linear-gradient(90deg, #3b3328, #241f19 62%, #17130f);
+    box-shadow: 0 0 26px 6px rgb(0 0 0 / 0.55);
+  }
+
+  .case::before {
+    left: 0;
+  }
+
+  .case::after {
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  .top-board {
+    position: relative;
+    z-index: 2;
+    height: 15px;
+    margin: 0 -8px;
+    border-radius: 1px;
+    background: linear-gradient(#5a4d3c, #3b3227 55%, #241f18);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.09) inset,
+      0 12px 22px -12px rgb(0 0 0 / 0.95);
+  }
+
+  .bay {
+    position: relative;
+    z-index: 1;
+    padding: 1.15rem 0 0;
+  }
+
+  .shelf-cat {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    height: 1.5rem;
+    margin: 0 0 0.5rem;
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: #a2957f;
+  }
+
+  .shelf-cat em {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: #6e6455;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shelf {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 236px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .shelf::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shelf li {
+    display: flex;
+    align-items: flex-end;
+    flex: none;
+  }
+
+  .spine {
+    position: relative;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    padding: 0;
+    border: 0;
+    border-radius: 2px 2px 1px 1px;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    transition:
+      transform 0.42s var(--ease-editorial),
+      box-shadow 0.42s var(--ease-editorial);
+    will-change: transform;
+  }
+
+  .spine::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.3),
+      rgb(255 255 255 / 0.16) 18%,
+      rgb(255 255 255 / 0.03) 55%,
+      rgb(0 0 0 / 0.26)
+    );
+    pointer-events: none;
+  }
+
+  .spine::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7px;
+    background: linear-gradient(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.28));
+    pointer-events: none;
+  }
+
+  .spine-title,
+  .spine-author {
+    position: absolute;
+    left: 50%;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .spine-title {
+    top: 15px;
+    max-height: calc(100% - 58px);
+    transform: translateX(-50%);
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    letter-spacing: 0.18em;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.12);
+  }
+
+  .spine-author {
+    bottom: 11px;
+    max-height: 3.2rem;
+    transform: translateX(-50%);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+  }
+
+  .ribbon {
+    position: absolute;
+    top: -6px;
+    right: 3px;
+    width: 7px;
+    height: 44px;
+    background: linear-gradient(180deg, #c0703f, var(--color-accent));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+    pointer-events: none;
+  }
+
+  .spine:hover,
+  .spine:focus-visible {
+    transform: translateY(-14px);
+    box-shadow: 0 18px 24px -16px rgb(0 0 0 / 0.95);
+    outline: none;
+  }
+
+  .spine:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 2px;
+  }
+
+  .spine.is-active {
+    transform: translateY(-26px);
+    box-shadow: 0 22px 30px -16px rgb(0 0 0 / 0.95);
+  }
+
+  .plank {
+    height: 12px;
+    margin: 0 -8px;
+    border-radius: 1px;
+    background: linear-gradient(#54473a, #2a241d 60%, #191510);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.07) inset,
+      0 12px 20px -12px rgb(0 0 0 / 0.95);
+  }
+
+  .case-foot {
+    height: 10px;
+    margin: 0 -8px;
+    background: linear-gradient(#241f19, #100e0b);
+  }
+
+  @media (max-width: 760px) {
+    .case {
+      padding: 0 14px;
+    }
+
+    .case::before,
+    .case::after {
+      width: 14px;
+    }
+
+    .shelf {
+      height: 196px;
+    }
+
+    .spine {
+      width: calc(var(--w) * 0.62);
+      height: calc(var(--h) * 0.76);
+    }
+
+    .spine-title {
+      font-size: 0.8rem;
+    }
+
+    .spine-author {
+      display: none;
+    }
+  }
+</style>
