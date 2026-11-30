@@ -9,5 +9,7 @@ blurb: "黄土高原上两代人的笨拙与尊严。"
 cover: "/images/books/ping-fan-de-shi-jie.webp"
 spine: "#a19c99"
 pdf: "books/ping-fan-de-shi-jie.pdf"
+sizeMB: 6.5
+available: true
 order: 7
 ---

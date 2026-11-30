@@ -14,6 +14,8 @@ interface LibraryReaderApi {
     year: number;
     pages: number;
     pdf: string;
+    sizeMB: number;
+    available: boolean;
     cover: string;
   }) => void;
   close: () => void;
@@ -37,5 +39,7 @@ interface LibraryEntry {
   blurb: string;
   cover: string;
   pdf: string;
+  sizeMB: number;
+  available: boolean;
   status?: 'reading' | 'read' | 'want';
 }

@@ -10,5 +10,7 @@ blurb: "把指责翻译成需要的四个步骤。"
 cover: "/images/books/fei-bao-li-gou-tong.webp"
 spine: "#e61c2a"
 pdf: "books/fei-bao-li-gou-tong.pdf"
+sizeMB: 3.0
+available: true
 order: 20
 ---

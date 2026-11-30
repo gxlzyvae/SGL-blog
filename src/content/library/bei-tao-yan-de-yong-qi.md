@@ -10,5 +10,7 @@ blurb: "阿德勒式的自由，从被讨厌开始。"
 cover: "/images/books/bei-tao-yan-de-yong-qi.webp"
 spine: "#3158b0"
 pdf: "books/bei-tao-yan-de-yong-qi.pdf"
+sizeMB: 2.6
+available: true
 order: 19
 ---

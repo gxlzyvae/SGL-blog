@@ -10,5 +10,7 @@ blurb: "差序格局、礼治秩序——理解中国社会的十四篇讲义。
 cover: "/images/books/xiang-tu-zhong-guo.webp"
 spine: "#fae2ba"
 pdf: "books/xiang-tu-zhong-guo.pdf"
+sizeMB: 1.0
+available: true
 order: 2
 ---

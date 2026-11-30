@@ -10,5 +10,7 @@ blurb: "一个家族七代人的循环与遗忘。"
 cover: "/images/books/bai-nian-gu-du.webp"
 spine: "#161521"
 pdf: "books/bai-nian-gu-du.pdf"
+sizeMB: 2.3
+available: true
 order: 16
 ---

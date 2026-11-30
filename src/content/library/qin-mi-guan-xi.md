@@ -10,5 +10,7 @@ blurb: "把「爱」拆成可验证变量的一本教科书。"
 cover: "/images/books/qin-mi-guan-xi.webp"
 spine: "#522d1a"
 pdf: "books/qin-mi-guan-xi.pdf"
+sizeMB: 16.4
+available: true
 order: 3
 ---

@@ -10,5 +10,7 @@ blurb: "用多元思维模型做判断的实践手册。"
 cover: "/images/books/qiong-cha-li-bao-dian.webp"
 spine: "#e2d0aa"
 pdf: "books/qiong-cha-li-bao-dian.pdf"
+sizeMB: 61.0
+available: false
 order: 17
 ---

@@ -28,6 +28,8 @@ const payload: LibraryEntry[] = books.map((book) => ({
   blurb: book.data.blurb,
   cover: book.data.cover,
   pdf: book.data.pdf,
+  sizeMB: book.data.sizeMB,
+  available: book.data.available,
   status: book.data.status,
 }));
 
@@ -42,9 +44,9 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
 >
   <dl slot="actions" class="holdings">
     <div><dt>册数</dt><dd>{stats.count}</dd></div>
-    <div><dt>门类</dt><dd>{stats.categoryCount}</dd></div>
+    <div><dt>可在线读</dt><dd>{stats.readable}</dd></div>
     <div><dt>总页数</dt><dd>{pagesLabel}</dd></div>
-    <div><dt>最近上架</dt><dd>{stats.recent?.data.title ?? '—'}</dd></div>
+    <div><dt>PDF 体积</dt><dd>{stats.sizeMB} MB</dd></div>
   </dl>
 
   <div class="shelf-tools">
@@ -112,6 +114,7 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
       author: document.getElementById('card-author'),
       year: document.getElementById('card-year'),
       pages: document.getElementById('card-pages'),
+      size: document.getElementById('card-size'),
       category: document.getElementById('card-category'),
       blurb: document.getElementById('card-blurb'),
       read: document.getElementById('card-read'),
@@ -152,6 +155,16 @@ const pagesLabel = stats.pages.toLocaleString('zh-CN');
       }
       if (el.category) el.category.textContent = book.categoryName;
       if (el.blurb) el.blurb.textContent = book.blurb;
+      if (el.size) {
+        el.size.textContent = book.available
+          ? `${book.sizeMB} MB · 整本下载`
+          : `${book.sizeMB} MB · 暂未上架`;
+      }
+      const readBtn = el.read as HTMLButtonElement | null;
+      if (readBtn) {
+        readBtn.disabled = !book.available;
+        readBtn.textContent = book.available ? '翻开阅读' : 'PDF 暂未上架';
+      }
 
       layer.classList.add('is-open');
       layer.setAttribute('aria-hidden', 'false');

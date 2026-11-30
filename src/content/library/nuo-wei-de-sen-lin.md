@@ -10,5 +10,7 @@ blurb: "青春里那些没能救回来的人。"
 cover: "/images/books/nuo-wei-de-sen-lin.webp"
 spine: "#5e5d5f"
 pdf: "books/nuo-wei-de-sen-lin.pdf"
+sizeMB: 2.7
+available: true
 order: 12
 ---

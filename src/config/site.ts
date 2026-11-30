@@ -71,14 +71,18 @@ export const siteConfig = {
    */
   walineServerUrl: '',
   /**
-   * 读书馆 PDF 的地址前缀（对象存储）
+   * 读书馆 PDF 的地址前缀
    * -------------------------------------------------------------
    * 书在 src/content/library/*.md 里写 `pdf: books/xxx.pdf`，
-   * 真实地址 = libraryPdfBase + pdf。留空（''）= 还没接对象存储：
-   * 阅读器会显示一段说明而不是坏掉的控件。
-   * 例：'https://pdf.example.com/'（结尾要带 /）
+   * 真实地址 = libraryPdfBase + pdf。
+   *
+   * 现在 PDF 和站点一起部署（public/books/），所以这里是 '/'：
+   * 同源读取，没有 CORS 问题。以后换成自己的服务器 / R2，
+   * 只要把这一行改成 'https://pdf.example.com/'，页面不用动。
+   *
+   * 留空（''）= 还没接：阅读器显示一段说明而不是坏掉的控件。
    */
-  libraryPdfBase: '',
+  libraryPdfBase: '/',
 } as const;
 
 /**

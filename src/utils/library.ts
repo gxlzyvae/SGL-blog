@@ -35,15 +35,22 @@ export interface LibraryStats {
   categoryCount: number;
   /** 总页数 */
   pages: number;
+  /** 已经能在线读的册数 */
+  readable: number;
+  /** 可读 PDF 的总体积（MB） */
+  sizeMB: number;
   /** 最近入库的一本（order 最大的） */
   recent: LibraryBook | null;
 }
 
 export function getLibraryStats(books: LibraryBook[]): LibraryStats {
+  const readableBooks = books.filter((book) => book.data.available);
   return {
     count: books.length,
     categoryCount: new Set(books.map((book) => book.data.category)).size,
     pages: books.reduce((sum, book) => sum + book.data.pages, 0),
+    readable: readableBooks.length,
+    sizeMB: Math.round(readableBooks.reduce((sum, book) => sum + book.data.sizeMB, 0) * 10) / 10,
     recent: books.reduce<LibraryBook | null>(
       (latest, book) => (!latest || book.data.order > latest.data.order ? book : latest),
       null,

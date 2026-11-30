@@ -10,5 +10,7 @@ blurb: "集中营里发现的第三种自由。"
 cover: "/images/books/huo-chu-sheng-ming-de-yi-yi.webp"
 spine: "#727a7a"
 pdf: "books/huo-chu-sheng-ming-de-yi-yi.pdf"
+sizeMB: 5.7
+available: true
 order: 14
 ---

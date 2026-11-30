@@ -10,5 +10,7 @@ blurb: "婚姻是座城，城外的人想进去。"
 cover: "/images/books/wei-cheng.webp"
 spine: "#455668"
 pdf: "books/wei-cheng.pdf"
+sizeMB: 2.1
+available: true
 order: 6
 ---

@@ -10,5 +10,7 @@ blurb: "六个让「不」变成「是」的心理开关。"
 cover: "/images/books/ying-xiang-li.webp"
 spine: "#5a5a5a"
 pdf: "books/ying-xiang-li.pdf"
+sizeMB: 2.4
+available: true
 order: 8
 ---

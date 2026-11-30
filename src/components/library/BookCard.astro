@@ -25,6 +25,8 @@
         <dd id="card-year"></dd>
         <dt>篇幅</dt>
         <dd id="card-pages"></dd>
+        <dt>PDF</dt>
+        <dd id="card-size"></dd>
         <dt>门类</dt>
         <dd id="card-category"></dd>
       </dl>
@@ -147,6 +149,13 @@
 
   .btn-solid:hover {
     background: var(--color-accent);
+  }
+
+  .btn-solid:disabled,
+  .btn-solid:disabled:hover {
+    color: var(--color-muted);
+    background: var(--color-paper-deep);
+    cursor: default;
   }
 
   .btn-text {

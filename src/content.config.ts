@@ -114,6 +114,10 @@ const library = defineCollection({
     spine: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'spine 必须是 #rrggbb 形式的颜色'),
     /** 对象存储里的文件 key，例如 books/1984.pdf */
     pdf: z.string().min(1),
+    /** PDF 体积（MB），书卡上用来提示整本下载的量 */
+    sizeMB: z.number().min(0).default(0),
+    /** false = 这本 PDF 还没上架（比如超过 Cloudflare 25 MiB 单文件上限） */
+    available: z.boolean().default(true),
     /** 书架排序，数字小的排前面 */
     order: z.number().default(999),
     /** reading = 在读（书脊挂缎带），read = 读完，want = 想读，留空 = 不标 */

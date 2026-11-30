@@ -10,5 +10,7 @@ blurb: "智人靠共同想象统治地球的三次跃迁。"
 cover: "/images/books/ren-lei-jian-shi.webp"
 spine: "#d2c6b6"
 pdf: "books/ren-lei-jian-shi.pdf"
+sizeMB: 4.2
+available: true
 order: 4
 ---

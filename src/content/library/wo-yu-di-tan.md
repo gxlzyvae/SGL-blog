@@ -9,5 +9,7 @@ blurb: "一座荒园和一个人的十五年对话。"
 cover: "/images/books/wo-yu-di-tan.webp"
 spine: "#0b2349"
 pdf: "books/wo-yu-di-tan.pdf"
+sizeMB: 2.7
+available: true
 order: 11
 ---

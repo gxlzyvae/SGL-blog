@@ -321,6 +321,8 @@ const { pdfBase } = Astro.props;
     year: number;
     pages: number;
     pdf: string;
+    sizeMB: number;
+    available: boolean;
     cover: string;
   }
 
@@ -476,6 +478,13 @@ const { pdfBase } = Astro.props;
       if (!pdfBase) {
         note(
           `PDF 还没有接上。把文件传到对象存储后，在 <code>src/config/site.ts</code> 里填 <code>libraryPdfBase</code>，这里就会直接翻页。<br />文件 key 是 <code>${next.pdf}</code>。`,
+        );
+        return;
+      }
+
+      if (!next.available) {
+        note(
+          `这本的 PDF 还没上架（${next.sizeMB} MB，超过 Cloudflare 单文件 25 MiB 上限）。<br />换成自建服务器或对象存储后，改一行配置就能读。`,
         );
         return;
       }
