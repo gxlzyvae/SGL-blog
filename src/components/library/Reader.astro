@@ -171,6 +171,14 @@ const { pdfBase } = Astro.props;
     font-weight: 500;
   }
 
+  .rd :global(.rd-loading) {
+    margin: 0;
+    padding: 4rem 3rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    color: #6f675d;
+  }
+
   .rd :global(.rd-note) code {
     padding: 0.1rem 0.35rem;
     font-size: 0.82em;
@@ -450,6 +458,10 @@ const { pdfBase } = Astro.props;
         titleEl.append(sub);
       }
       pageBox.replaceChildren();
+      const loading = document.createElement('p');
+      loading.className = 'rd-loading';
+      loading.textContent = '正在取书…';
+      pageBox.append(loading);
       pageBox.classList.add('is-loading');
       pageBox.classList.remove('is-empty');
       root.classList.add('is-open');
@@ -470,7 +482,14 @@ const { pdfBase } = Astro.props;
 
       try {
         const lib = await loadPdfLib();
-        doc = await lib.getDocument({ url: pdfBase + next.pdf, disableRange: false }).promise;
+        try {
+          /* 优先按 Range 分段拉，翻到哪页取哪页 */
+          doc = await lib.getDocument({ url: pdfBase + next.pdf, disableRange: false }).promise;
+        } catch {
+          /* 有些托管（比如 raw.githubusercontent）会返回 206 但隐藏 Content-Range，
+             pdf.js 的分段逻辑会失败；退回一次性下载整本 */
+          doc = await lib.getDocument({ url: pdfBase + next.pdf, disableRange: true }).promise;
+        }
         total = doc.numPages;
         const saved = localStorage.getItem(progressKey(next.pdf));
         page = saved ? Math.min(total, Math.max(1, JSON.parse(saved).page ?? 1)) : 1;
