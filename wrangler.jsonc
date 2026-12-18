@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers 静态资源部署配置
+  // Workers Builds 构建完成后执行 `npx wrangler deploy`，读取此文件把 dist 发布为静态站点。
+  // 没有这个文件时 wrangler 会尝试自动初始化项目（astro add cloudflare），在 CI 非交互环境下会失败。
+  "name": "sgl-blog",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
