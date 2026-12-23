@@ -60,7 +60,7 @@ body.home-shinkai .sk-site-stars{display:none}
   padding-bottom:4.5rem!important;margin-bottom:3.5rem!important;color:#fff}
 .page-head-bg{position:absolute;inset:0;z-index:-2}
 .page-head-bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);
-  animation:sk-banner-drift 18s var(--sk-ease) infinite alternate}
+  animation:sk-banner-drift 40s var(--sk-ease) infinite alternate}
 @keyframes sk-banner-drift{from{transform:scale(1.06) translateY(0)}to{transform:scale(1.12) translateY(-1.5%)}}
 .page-head-shade{position:absolute;inset:0;z-index:-1;
   background:linear-gradient(90deg,rgb(9 12 42/.78),rgb(9 12 42/.38) 55%,rgb(9 12 42/.12)),
@@ -171,7 +171,7 @@ body.home-shinkai .sk-hero-title{font-weight:900;letter-spacing:.045em;line-heig
 body.home-shinkai .sk-hero-title .sk-tchar{display:inline-block;transition:transform .45s var(--sk-ease),text-shadow .45s var(--sk-ease)}
 body.home-shinkai .sk-hero-title:hover .sk-tchar{animation:sk-char-hop .7s var(--sk-ease) calc(var(--i)*55ms)}
 @keyframes sk-char-hop{35%{transform:translateY(-.09em);text-shadow:0 0 34px rgb(255 179 107/.95)}}
-body.home-shinkai .sk-title-line-2{background-size:220% 100%;animation:sk-shine 6.5s var(--sk-ease) infinite}
+body.home-shinkai .sk-title-line-2{background-size:220% 100%;animation:sk-shine 14s var(--sk-ease) infinite}
 @keyframes sk-shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 body.home-shinkai .sk-hero-tagline{letter-spacing:.09em}
 .page-title .sk-tchar{transition:transform .45s var(--sk-ease),text-shadow .45s var(--sk-ease)}
@@ -194,7 +194,7 @@ body.home-shinkai .sk-title-line-2 .sk-tchar{
   background:linear-gradient(100deg,#fff 15%,#ffd9e8 42%,#ffc49b 62%,#fff 88%);
   background-size:240% 100%;-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:transparent;
-  animation:sk-shine 6.5s var(--sk-ease) infinite}
+  animation:sk-shine 14s var(--sk-ease) infinite}
 body.home-shinkai .sk-title-line-2 .sk-title-punct{background:none;-webkit-text-fill-color:var(--sk-cord);color:var(--sk-cord);animation:none}
 .card-body,.card-side-body,.row-body{padding:1.1rem 1.2rem 1.25rem}
 .card-link{overflow:hidden}
@@ -214,14 +214,40 @@ body.home-shinkai .sk-hero-title .sk-title-line-2 .sk-tchar{
   background:linear-gradient(100deg,#fff 12%,#ffd9e8 45%,#ffc49b 68%,#fff 92%);
   background-size:240% 100%;-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:transparent;filter:none;text-shadow:none;
-  animation:sk-shine 6.5s var(--sk-ease) infinite}
+  animation:sk-shine 14s var(--sk-ease) infinite}
 body.home-shinkai .sk-hero-title .sk-title-line-2 .sk-title-punct{
   background:none;-webkit-text-fill-color:var(--sk-cord);color:var(--sk-cord);animation:none;
   text-shadow:0 0 26px rgb(255 77 94/.85)}
 body.home-shinkai .sk-eyebrow{white-space:nowrap}
 @media (max-width:640px){body.home-shinkai .sk-eyebrow{font-size:11px;letter-spacing:.08em}}
-body.home-shinkai .sk-hero-title .sk-title-line-2{animation:sk-title-reveal 1.15s var(--sk-ease) .46s forwards}
+body.home-shinkai .sk-hero-title .sk-title-line-2{animation:sk-title-reveal .7s var(--sk-ease) .18s forwards}
 .category-section,.friend-card{padding:1.4rem 1.5rem}
 .filter-chip,.chip,.tag-pill{border-radius:999px!important}
 .menu-panel{background-image:none!important}
 .search-form input,.search-box input,[class*='search']>input{border:0!important;background:transparent!important;backdrop-filter:none;box-shadow:none}
+
+/* ===== 流畅优化层（perf-smooth） ===== */
+/* 玻璃底改更实的半透明色，卡片不再实时 backdrop 模糊 */
+:root{--sk-glass:rgb(255 255 255/.82);--sk-glass-strong:rgb(255 255 255/.9)}
+.dark{--sk-glass:rgb(24 30 74/.78);--sk-glass-strong:rgb(34 42 96/.85)}
+.post-card,.card-link,.tool-card,.book-card,.movie-card,.photo-card,.friend-card,.about-card,
+.category-card,.archive-card,.search-result,.related-card,.post-nav-item,.side-section,.sidebar-section,
+.calc-section,.tool-panel,.tool-wip,.empty,.detail-block,.identity-card,.article-main,
+.archive-item,.category-section,.empty-state,.friend-apply,.about-project,.cal-panel,
+.btn-ghost,.tag-pill,.chip,.filter-chip,input,select,textarea{
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.1),var(--sk-shadow)}
+/* 关键浮层保留毛玻璃但收窄 blur */
+.site-header{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%)}
+.menu-panel{backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+dialog{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.search-box,.search-panel{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sk-site-top{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.page-cord path{filter:none}
+[data-sk-tilt]{will-change:auto}
+[data-sk-tilt]:hover{will-change:transform}
+@media (max-width:640px){
+  .site-header{backdrop-filter:blur(8px) saturate(140%);-webkit-backdrop-filter:blur(8px) saturate(140%)}
+  .menu-panel,dialog,.search-box,.search-panel{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .sk-site-top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--sk-glass-strong)}
+}
