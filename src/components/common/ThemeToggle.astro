@@ -17,9 +17,9 @@ const { compact = false } = Astro.props;
   type="button"
   class:list={['theme-toggle', compact && 'theme-toggle-compact']}
   data-theme-toggle
-  aria-label="切换到深色模式"
+  aria-label="切换到黄昏星空"
   aria-pressed="false"
-  title="切换深色模式"
+  title="切换黄昏 / 清晨"
 >
   <!-- 浅色模式显示月亮（点击进入深色） -->
   <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -85,7 +85,7 @@ const { compact = false } = Astro.props;
 
   function syncThemeUi(): void {
     const isDark = root.classList.contains('dark');
-    const label = isDark ? '切换到浅色模式' : '切换到深色模式';
+    const label = isDark ? '切换到清晨天空' : '切换到黄昏星空';
     document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((button) => {
       button.setAttribute('aria-pressed', String(isDark));
       button.setAttribute('aria-label', label);
@@ -93,7 +93,7 @@ const { compact = false } = Astro.props;
     });
     // 同步移动端浏览器地址栏配色
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-      meta.content = isDark ? '#151412' : '#F8F7F4';
+      meta.content = isDark ? '#0c1130' : '#dfe9fb';
     });
   }
 

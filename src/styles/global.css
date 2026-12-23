@@ -8,24 +8,23 @@
    ============================================================ */
 @theme {
   /* 字体 */
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC',
-    sans-serif;
-  --font-serif: 'Source Serif 4', 'Source Serif Pro', 'Noto Serif SC', 'Source Han Serif SC',
-    'Songti SC', 'STSong', 'SimSun', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Source Han Sans SC', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun',
+    'Source Serif 4', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas,
     'Liberation Mono', monospace;
 
   /* 颜色 */
-  --color-paper: #f8f7f4;
-  --color-paper-deep: #f1efe9;
-  --color-ink: #242424;
-  --color-ink-soft: #3d3b37;
-  --color-muted: #858585;
-  --color-rule: #e5e2dc;
-  --color-accent: #a35d3a;
-  --color-accent-soft: #c98a69;
-  --color-card: #ffffff;
+  --color-paper: #eef2fb;
+  --color-paper-deep: #dde6f7;
+  --color-ink: #1b2350;
+  --color-ink-soft: #333d6e;
+  --color-muted: #5d6890;
+  --color-rule: rgb(43 58 120 / 0.16);
+  --color-accent: #d94f5c;
+  --color-accent-soft: #ff8a5c;
+  --color-card: rgb(255 255 255 / 0.62);
 
   /* 字号（覆盖 Tailwind 默认，正文默认 17px / 1.8） */
   --text-xs: 0.72rem;
@@ -48,22 +47,29 @@
   --text-5xl--line-height: 1.05;
 
   /* 动画 */
-  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* 深色模式：重新定义背景、文字、边框与强调色 */
 .dark {
-  --color-paper: #151412;
-  --color-paper-deep: #1b1a17;
-  --color-ink: #edeae3;
-  --color-ink-soft: #d6d1c7;
-  --color-muted: #9b948a;
-  --color-rule: #302d28;
-  --color-accent: #d08a63;
-  --color-accent-soft: #e0a383;
-  --color-card: #1c1b18;
+  --color-paper: #0c1130;
+  --color-paper-deep: #141a44;
+  --color-ink: #f4f6ff;
+  --color-ink-soft: #dde4ff;
+  --color-muted: #aeb9e0;
+  --color-rule: rgb(255 255 255 / 0.15);
+  --color-accent: #ff8a5c;
+  --color-accent-soft: #ffb36b;
+  --color-card: rgb(255 255 255 / 0.065);
 
   color-scheme: dark;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(120% 55% at 88% -5%, rgb(255 122 89 / 0.17), transparent 55%),
+    radial-gradient(90% 50% at 5% 20%, rgb(90 110 255 / 0.2), transparent 60%),
+    linear-gradient(180deg, #0c1130 0%, #141a44 45%, #1b1c4a 75%, #0c1130 100%);
 }
 
 /* ============================================================
@@ -83,8 +89,11 @@
 
   body {
     background-color: var(--color-paper);
-    background-image: url('/images/noise.png');
-    background-repeat: repeat;
+    background-image:
+      radial-gradient(110% 55% at 88% -5%, rgb(255 158 199 / 0.28), transparent 55%),
+      radial-gradient(90% 50% at 5% 18%, rgb(122 162 255 / 0.3), transparent 60%),
+      linear-gradient(180deg, #dfe9fb 0%, #f3e9f4 46%, #fdeadd 78%, #eef2fb 100%);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -697,5 +706,5 @@
 /* ---------- 照片浏览层 ---------- */
 /* ::backdrop 放在全局样式里，避免组件 scoped 样式对伪元素不生效 */
 dialog.lightbox::backdrop {
-  background-color: rgb(14 13 12 / 95%);
+  background-color: rgb(8 10 36 / 95%);
 }

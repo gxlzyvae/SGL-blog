@@ -1,347 +1,143 @@
 ---
 /**
- * 首页 Hero：杂志刊头式的开场
+ * 首页 Hero：新海诚《你的名字》视觉语言（原创背景图，非电影剧照）
  * ---------------------------------------------------------------
- * 左：站点名大标题 + 自我介绍 + 博客定位 + 入口
- * 右：人物插画 + 水墨远山 + 飞燕（三层独立图层，见下方 hero-visual）
- *
- * 图层顺序（z-index）：
- *   远山 1 → 飞燕 2 → 人物 3
- * 远山与飞燕都是透明底的水墨素材，用低透明度叠在纸面上，
- * 边缘靠 mask 渐隐，不会出现图片矩形边界。
+ * 全屏黄昏彗星海报：原创天空背景 + 星尘粒子 canvas + 云雾视差
+ * 红色结绳 SVG 曲线贯穿刊头，延伸为下方区块的时间线线索
+ * 动态层由 index.astro 脚本驱动（视差 / 粒子 / 滚动缩放）
  */
 import { siteConfig, siteCurrentYear } from '@/config/site';
 
-const fullName = siteConfig.name;
-const nameBody = fullName.replace(/、$/, '');
-const nameTail = fullName.endsWith('、') ? '、' : '';
+interface Props {
+  postCount: number;
+}
+
+const { postCount } = Astro.props;
+const nameBody = siteConfig.name.replace(/、$/, '');
+const nameLine1 = nameBody.slice(0, 3);
+const nameLine2 = nameBody.slice(3);
 const year = siteCurrentYear;
 ---
 
-<section class="hero">
-  <div class="container-page hero-grid">
-    <div class="hero-main">
-      <div class="hero-topline">
-        <span class="kicker">独立博客 · Personal blog</span>
-        <span class="hero-topline-rule" aria-hidden="true"></span>
-        <span class="kicker">{year}</span>
-      </div>
+<section class="sk-hero" data-sk-hero aria-label={siteConfig.name}>
+  <div class="sk-curtain" data-sk-curtain aria-hidden="true">
+    <span class="sk-curtain-top"></span><span class="sk-curtain-bottom"></span>
+    <span class="sk-curtain-word">黄昏 · 彗星 · 结绳</span>
+  </div>
+  <div class="sk-hero-bg" aria-hidden="true">
+    <img
+      class="sk-hero-img"
+      src="/images/shinkai-characters.jpg"
+      alt=""
+      width="2048"
+      height="1152"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="sk-hero-shade"></div>
+    <div class="sk-comet-glow"></div>
+    <div class="sk-comet-sweep"></div>
+  </div>
 
-      <h1 class="hero-title">
-        {nameBody}{nameTail && <span class="hero-tail">{nameTail}</span>}
-      </h1>
+  <canvas class="sk-stars" data-sk-stars aria-hidden="true"></canvas>
+  <div class="sk-mist sk-mist-a" aria-hidden="true"></div>
+  <div class="sk-mist sk-mist-b" aria-hidden="true"></div>
 
-      <p class="hero-intro">{siteConfig.intro}</p>
-      <p class="hero-positioning">{siteConfig.positioning}</p>
+  <div class="container-page sk-hero-inner">
+    <p class="sk-eyebrow">
+      <span class="sk-eyebrow-star" aria-hidden="true">✦</span>
+      <span data-sk-date>黄昏时分</span>
+      <span class="sk-eyebrow-sep" aria-hidden="true">·</span>
+      <span>{year}</span>
+      <span class="sk-eyebrow-sep" aria-hidden="true">·</span>
+      <span>文章 {postCount} 篇</span>
+    </p>
 
-      <div class="hero-actions">
-        <a class="btn" href="/blog/">
-          浏览全部文章
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-              d="M5 12h13M13 6l6 6-6 6"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"></path>
-          </svg>
-        </a>
-        <a class="hero-link" href="/about/">关于本站</a>
-      </div>
+    <h1 class="sk-hero-title" aria-label={siteConfig.name}>
+      <span class="sk-title-line sk-title-line-1" aria-hidden="true"
+        >{[...nameLine1].map((c, i) => <span class="sk-tchar" style={`--i:${i}`}>{c}</span>)}</span
+      >
+      <span class="sk-title-line sk-title-line-2" aria-hidden="true"
+        >{[...nameLine2].map((c, i) => <span class="sk-tchar" style={`--i:${i + 3}`}>{c}</span>)}<span
+          class="sk-title-punct sk-tchar"
+          style="--i:6">、</span
+        ></span
+      >
+    </h1>
+
+    <p class="sk-hero-tagline">{siteConfig.tagline}</p>
+    <p class="sk-hero-intro">{siteConfig.intro}</p>
+
+    <div class="sk-hero-actions">
+      <a class="sk-btn sk-btn-primary" href="/blog/">
+        开始阅读
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="sk-btn sk-btn-ghost" href="/about/">关于本站</a>
     </div>
 
-    <div class="hero-visual">
-      <img
-        class="hero-mountains"
-        src="/images/hero-mountains.webp"
-        alt=""
-        aria-hidden="true"
-        width="1600"
-        height="569"
-        loading="lazy"
-        decoding="async"
-      />
+    <ul class="sk-chips" aria-label="关注领域">
+      {siteConfig.focusAreas.map((area) => <li class="sk-chip">{area}</li>)}
+    </ul>
+  </div>
 
-      <img
-        class="hero-swallows"
-        src="/images/hero-swallows.webp"
-        alt=""
-        aria-hidden="true"
-        width="1300"
-        height="651"
-        loading="lazy"
-        decoding="async"
-      />
+  <p class="sk-hero-vertical" aria-hidden="true">黄昏 · 彗星 · 结绳</p>
 
-      <img
-        class="hero-portrait"
-        src="/images/hero-portrait.webp"
-        alt="博客作者的黑白漫画肖像：短发、黑框眼镜、深色衬衫"
-        width="1000"
-        height="937"
-        loading="eager"
-        decoding="async"
-      />
+  <svg
+    class="sk-cord"
+    viewBox="0 0 1440 240"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <linearGradient id="sk-cord-grad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ff4d5e" stop-opacity="0" />
+        <stop offset="0.18" stop-color="#ff4d5e" />
+        <stop offset="0.82" stop-color="#ff7a59" />
+        <stop offset="1" stop-color="#ffb36b" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path
+      class="sk-cord-path"
+      d="M-40 150 C 240 52, 460 196, 760 116 S 1180 26, 1490 108"
+      fill="none"
+      stroke="url(#sk-cord-grad)"
+      stroke-width="4"
+      stroke-linecap="round"
+    />
+    <path
+      class="sk-cord-path sk-cord-path-soft"
+      d="M-40 164 C 260 68, 480 210, 760 132 S 1170 42, 1490 124"
+      fill="none"
+      stroke="url(#sk-cord-grad)"
+      stroke-width="2"
+      stroke-linecap="round"
+      opacity="0.55"
+    />
+  </svg>
+
+  <button type="button" class="sk-knot-btn" data-sk-knot aria-label="拉动结绳，召唤流星雨" title="拉动结绳 · 流星雨">
+    <span class="sk-knot-ring" aria-hidden="true"></span>
+    <span class="sk-knot-label" aria-hidden="true">结绳</span>
+  </button>
+
+  <div class="sk-time-panel">
+    <label class="sk-time-label" for="sk-time-range">黄昏时刻</label>
+    <div class="sk-time-track">
+      <span aria-hidden="true">昼</span>
+      <input id="sk-time-range" data-sk-time type="range" min="0" max="100" value="50" step="1"
+        aria-label="黄昏时刻：昼、黄昏、夜" />
+      <span aria-hidden="true">夜</span>
     </div>
+    <p class="sk-time-hint" data-sk-time-name aria-live="polite">黄昏</p>
+  </div>
+
+  <p class="sk-sky-hint" aria-hidden="true">点一下天空 · 召唤流星</p>
+  <div class="sk-cloud-surge" aria-hidden="true"></div>
+
+  <div class="sk-scroll-hint" aria-hidden="true">
+    <span class="sk-scroll-text">向下滚动</span>
+    <span class="sk-scroll-line"></span>
   </div>
 </section>
-
-<style>
-  .hero {
-    border-bottom: 1px solid var(--color-rule);
-    padding-block: 3.5rem 3rem;
-    animation: editorial-fade 0.6s var(--ease-editorial) both;
-    /* 装饰图层允许超出视觉区，但不允许撑出横向滚动条 */
-    overflow: hidden;
-  }
-
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-    align-items: center;
-  }
-
-  .hero-main {
-    min-width: 0;
-  }
-
-  .hero-topline {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }
-
-  .hero-topline-rule {
-    flex: 1;
-    height: 1px;
-    background-color: var(--color-rule);
-  }
-
-  .hero-title {
-    font-size: clamp(2.6rem, 6.4vw, 4.6rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    margin-bottom: 1.75rem;
-    text-wrap: balance;
-    animation: editorial-rise 0.7s var(--ease-editorial) both;
-  }
-
-  .hero-tail {
-    color: var(--color-accent);
-  }
-
-  .hero-intro {
-    max-width: 34rem;
-    font-size: 1.0625rem;
-    line-height: 1.85;
-    color: var(--color-ink-soft);
-    animation: editorial-rise 0.75s 0.05s var(--ease-editorial) both;
-  }
-
-  .hero-positioning {
-    max-width: 32rem;
-    margin-top: 1rem;
-    font-size: 0.875rem;
-    line-height: 1.8;
-    color: var(--color-muted);
-    animation: editorial-rise 0.75s 0.1s var(--ease-editorial) both;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.5rem;
-    margin-top: 2.25rem;
-  }
-
-  .hero-actions svg {
-    width: 0.95rem;
-    height: 0.95rem;
-    transition: translate 0.2s var(--ease-editorial);
-  }
-
-  .hero-actions .btn:hover svg {
-    translate: 3px 0;
-  }
-
-  .hero-link {
-    font-size: 0.875rem;
-    color: var(--color-muted);
-    border-bottom: 1px solid var(--color-rule);
-    padding-bottom: 0.2rem;
-    transition:
-      color 0.2s var(--ease-editorial),
-      border-color 0.2s var(--ease-editorial);
-  }
-
-  .hero-link:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  /* ---------- 右侧视觉区：人物 + 远山 + 飞燕 ---------- */
-  .hero-visual {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    min-height: 15rem;
-  }
-
-  .hero-visual img {
-    pointer-events: none;
-  }
-
-  /* 远山：最底层，压得很淡，靠右靠下 */
-  .hero-mountains {
-    position: absolute;
-    z-index: 1;
-    right: -16%;
-    bottom: -12%;
-    width: 145%;
-    max-width: none;
-    height: auto;
-    opacity: 0.24;
-  }
-
-  /* 飞燕：在人物与远山之间，落在画面左上留白处 */
-  .hero-swallows {
-    position: absolute;
-    z-index: 2;
-    left: -8%;
-    top: 4%;
-    width: 66%;
-    max-width: none;
-    height: auto;
-    opacity: 0.55;
-  }
-
-  /* 人物：最上层，底部渐隐 */
-  .hero-portrait {
-    position: relative;
-    z-index: 3;
-    display: block;
-    width: 100%;
-    max-width: 17rem;
-    height: auto;
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 58%,
-      rgb(0 0 0 / 62%) 80%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 58%,
-      rgb(0 0 0 / 62%) 80%,
-      transparent 100%
-    );
-    animation: editorial-rise 0.8s 0.12s var(--ease-editorial) both;
-  }
-
-  /* 深色主题：纸白底的人像需要一层极淡的纸色光晕才浮得出来；
-     水墨远山与飞燕是深墨，反相后以浅墨呈现，否则会彻底看不见 */
-  :global(.dark) .hero-portrait {
-    background-image: radial-gradient(
-      44% 40% at 50% 36%,
-      rgb(248 247 244 / 78%) 0%,
-      rgb(248 247 244 / 42%) 45%,
-      rgb(248 247 244 / 0%) 76%
-    );
-  }
-
-  :global(.dark) .hero-mountains,
-  :global(.dark) .hero-swallows {
-    filter: invert(1);
-  }
-
-  :global(.dark) .hero-mountains {
-    opacity: 0.12;
-  }
-
-  :global(.dark) .hero-swallows {
-    opacity: 0.34;
-  }
-
-  @media (min-width: 768px) {
-    .hero {
-      padding-block: 5rem 4rem;
-    }
-
-    .hero-portrait {
-      max-width: 21rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hero {
-      padding-block: 3.25rem 2rem;
-    }
-
-    .hero-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-      gap: 2.5rem;
-      /* 文字从顶部排起，与人物头部齐平，避免沉到画面下半部分 */
-      align-items: start;
-    }
-
-    .hero-main {
-      padding-top: 1.25rem;
-    }
-
-    .hero-visual {
-      justify-content: flex-end;
-    }
-
-    .hero-portrait {
-      max-width: 29rem;
-    }
-
-    .hero-mountains {
-      right: -13%;
-      width: 138%;
-    }
-
-    .hero-swallows {
-      left: -2%;
-      top: 6%;
-      width: 62%;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .hero-portrait {
-      max-width: 33rem;
-    }
-
-    .hero-mountains {
-      width: 146%;
-      right: -15%;
-    }
-
-    .hero-swallows {
-      width: 66%;
-      left: -6%;
-    }
-  }
-
-  /* 手机上空间有限：只保留人物与底部山峦，飞燕隐藏 */
-  @media (max-width: 767px) {
-    .hero-swallows {
-      display: none;
-    }
-
-    .hero-mountains {
-      width: 175%;
-      right: -30%;
-      bottom: -8%;
-      opacity: 0.2;
-    }
-  }
-</style>

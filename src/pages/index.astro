@@ -1,4 +1,6 @@
 ---
+import '@/styles/shinkai.css';
+
 import CategoryGrid from '@/components/home/CategoryGrid.astro';
 import FeaturedPosts from '@/components/home/FeaturedPosts.astro';
 import Hero from '@/components/home/Hero.astro';
@@ -49,14 +51,450 @@ const jsonLd = {
     },
   ],
 };
+
+/** Tagline 逐字点亮：按逗号分两行，逐字编号供 CSS 延迟 */
+const taglineLines = siteConfig.tagline.split('，').filter(Boolean);
+let charIndex = 0;
+const taglineChars = taglineLines.map((line) =>
+  [...line].map((char) => ({ char, i: charIndex++ })),
+);
 ---
 
-<BaseLayout title={siteConfig.name} description={siteConfig.description} jsonLd={jsonLd}>
-  <Hero />
+<BaseLayout title={siteConfig.name} description={siteConfig.description} jsonLd={jsonLd} class="home-shinkai">
+  <div class="sk-progress" aria-hidden="true"><span data-sk-progress></span></div>
 
-  <div class="container-page">
-    {mainPost && <FeaturedPosts main={mainPost} recent={recent} stats={siteStats} />}
+  <Hero postCount={siteStats.postCount} />
+
+  {
+    mainPost && (
+      <div class="container-page sk-band" data-reveal>
+        <FeaturedPosts main={mainPost} recent={recent} stats={siteStats} />
+        <div class="sk-film-progress" aria-hidden="true"><span data-film-progress></span></div>
+        <p class="sk-film-hint" aria-hidden="true">← 拖动胶片卷轴 →</p>
+      </div>
+    )
+  }
+
+  <section class="sk-tagline" aria-label={siteConfig.tagline} data-tagline>
+    <div class="container-page sk-tagline-inner">
+      <p class="kicker sk-tagline-kicker">✦ 黄昏之后 · Afterglow</p>
+      <p class="sk-tagline-text">
+        {
+          taglineChars.map((line, lineIdx) => (
+            <span style="display:block">
+              {line.map(({ char, i }) => (
+                <span
+                  class:list={['sk-char', i === 0 && 'sk-char-accent']}
+                  style={`--i:${i}`}
+                >
+                  {char}
+                </span>
+              ))}
+              {lineIdx < taglineChars.length - 1 && (
+                <span class="sk-char" style={`--i:${line.length}`}>
+                  ，
+                </span>
+              )}
+            </span>
+          ))
+        }
+      </p>
+    </div>
+  </section>
+
+  <div class="container-page sk-latest-wrap" data-reveal data-timeline>
     <LatestPosts posts={latest} />
-    <CategoryGrid categories={categoryStats} />
   </div>
+
+  <div class="sk-category-band">
+    <svg class="sk-constellation" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <g class="sk-const sk-const-1"><path d="M90 420 L210 300 L330 350 L430 210"/><circle cx="90" cy="420" r="4"/><circle cx="210" cy="300" r="5"/><circle cx="330" cy="350" r="4"/><circle cx="430" cy="210" r="6"/></g>
+      <g class="sk-const sk-const-2"><path d="M380 460 L500 360 L590 410 L700 280 L790 330"/><circle cx="380" cy="460" r="4"/><circle cx="500" cy="360" r="5"/><circle cx="590" cy="410" r="4"/><circle cx="700" cy="280" r="6"/><circle cx="790" cy="330" r="4"/></g>
+      <g class="sk-const sk-const-3"><path d="M700 470 L820 380 L920 430 L1030 300"/><circle cx="700" cy="470" r="4"/><circle cx="820" cy="380" r="6"/><circle cx="920" cy="430" r="4"/><circle cx="1030" cy="300" r="5"/></g>
+      <g class="sk-const sk-const-4"><path d="M150 150 L300 90 L470 140 L620 70 L800 120 L980 60 L1120 130"/><circle cx="150" cy="150" r="4"/><circle cx="300" cy="90" r="5"/><circle cx="470" cy="140" r="4"/><circle cx="620" cy="70" r="6"/><circle cx="800" cy="120" r="4"/><circle cx="980" cy="60" r="5"/><circle cx="1120" cy="130" r="4"/></g>
+    </svg>
+    <div class="container-page" data-reveal>
+      <CategoryGrid categories={categoryStats} />
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="sk-backtop"
+    data-backtop
+    aria-label="回到顶部"
+    title="回到顶部"
+    hidden
+  >
+    <span aria-hidden="true">↑</span>
+  </button>
 </BaseLayout>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const hero = document.querySelector<HTMLElement>('[data-sk-hero]');
+
+  /* ---------- Hero 小字日期（访客本地时间，静态兜底不报错） ---------- */
+  try {
+    const now = new Date();
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    const dateEl = document.querySelector('[data-sk-date]');
+    if (dateEl) {
+      dateEl.textContent = `${now.getMonth() + 1} 月 ${now.getDate()} 日 · 星期${weekdays[now.getDay()]}`;
+    }
+  } catch {
+    /* 保持静态兜底文案 */
+  }
+
+  /* ---------- 星尘 / 光粒 canvas（桌面完整，手机降级为少量静态星点） ---------- */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-sk-stars]');
+  if (hero && canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      let width = 0;
+      let height = 0;
+      type Particle = {
+        x: number; y: number; r: number; vx: number; vy: number;
+        phase: number; speed: number; warm: boolean;
+      };
+      let particles: Particle[] = [];
+      let starAlpha = 1;
+      type Meteor = { x:number; y:number; vx:number; vy:number; life:number; max:number; hue:number };
+      type Spark = { x:number; y:number; vx:number; vy:number; life:number; max:number; r:number };
+      const meteors: Meteor[] = [];
+      const sparks: Spark[] = [];
+      const spawnMeteor = (x:number, y:number, power=1) => { if (meteors.length > 42) return; const a = Math.PI * (0.78 + Math.random()*0.12); const sp = (4.2 + Math.random()*2.6) * power; meteors.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.62,life:0,max:95+Math.random()*45,hue:Math.random()}); };
+      const burst = (x:number,y:number,n=16) => { for(let i=0;i<n && sparks.length<260;i++){ const a=Math.random()*Math.PI*2, sp=0.4+Math.random()*2.2; sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.4,life:0,max:34+Math.random()*30,r:0.8+Math.random()*1.8}); } };
+      (window as any).__skSky = { spawnMeteor, burst, setStarAlpha:(v:number)=>{starAlpha=v;}, size:()=>({width,height}) };
+      const seed = () => {
+        const rect = hero.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = finePointer ? Math.min(150, Math.floor(width / 9)) : 42;
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height * 0.85,
+          r: 0.6 + Math.random() * 1.7,
+          vx: (Math.random() - 0.5) * 0.08,
+          vy: -(0.05 + Math.random() * 0.16),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.4 + Math.random() * 1.1,
+          warm: Math.random() < 0.35,
+        }));
+      };
+      seed();
+      window.addEventListener('resize', seed, { passive: true });
+
+      let raf = 0;
+      let visible = true;
+      const draw = (t: number) => {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          if (!reduced) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y < -4) { p.y = height * 0.85; p.x = Math.random() * width; }
+            if (p.x < -4) p.x = width + 4;
+            if (p.x > width + 4) p.x = -4;
+          }
+          const twinkle = (reduced ? 0.75 : 0.45 + 0.55 * Math.abs(Math.sin(p.phase + t * 0.001 * p.speed))) * starAlpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.warm
+            ? `rgba(255, 196, 140, ${0.85 * twinkle})`
+            : `rgba(220, 232, 255, ${0.9 * twinkle})`;
+          ctx.shadowBlur = p.r > 1.6 ? 8 : 0;
+          ctx.shadowColor = p.warm ? 'rgba(255,170,100,0.9)' : 'rgba(170,200,255,0.9)';
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i]; m.life++; m.x += m.vx; m.y += m.vy;
+          const fade = Math.sin(Math.min(1, m.life / m.max) * Math.PI);
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 24, m.y - m.vy * 24);
+          grad.addColorStop(0, `rgba(255,246,230,${0.95*fade})`);
+          grad.addColorStop(0.25, `rgba(255,183,140,${0.75*fade})`);
+          grad.addColorStop(0.6, `rgba(150,190,255,${0.35*fade})`);
+          grad.addColorStop(1, 'rgba(150,190,255,0)');
+          ctx.strokeStyle = grad; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+          ctx.shadowBlur = 16; ctx.shadowColor = 'rgba(255,190,140,0.95)';
+          ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 24, m.y - m.vy * 24); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.beginPath(); ctx.arc(m.x, m.y, 3.1, 0, Math.PI*2); ctx.fillStyle = `rgba(255,250,238,${fade})`; ctx.fill();
+          if (Math.random() < 0.75) sparks.push({x:m.x,y:m.y,vx:(Math.random()-0.5)*0.7,vy:(Math.random()-0.5)*0.7,life:0,max:26+Math.random()*22,r:0.7+Math.random()*1.4});
+          if (m.life >= m.max || m.x < -180 || m.y > height + 80) { burst(m.x, m.y, 12); meteors.splice(i,1); }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i]; sp.life++; sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.012;
+          const a = 1 - sp.life / sp.max;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(255,214,170,${0.9*a})`; ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(255,180,120,0.9)'; ctx.fill(); ctx.shadowBlur = 0;
+          if (sp.life >= sp.max) sparks.splice(i,1);
+        }
+        if (!reduced && visible) raf = window.requestAnimationFrame(draw);
+      };
+      raf = window.requestAnimationFrame(draw);
+      if (!reduced && 'IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          visible = entries[0]?.isIntersecting ?? true;
+          if (visible && !raf) raf = window.requestAnimationFrame(draw);
+          if (!visible && raf) { window.cancelAnimationFrame(raf); raf = 0; }
+        }).observe(hero);
+      }
+    }
+  }
+
+  /* ---------- 视差：鼠标轻移 + 滚动缩放（rAF 节流，只动 transform） ---------- */
+  if (hero && !reduced) {
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let raf = 0;
+    const apply = () => {
+      currentX += (targetX - currentX) * 0.06;
+      currentY += (targetY - currentY) * 0.06;
+      hero.style.setProperty('--sk-px', currentX.toFixed(4));
+      hero.style.setProperty('--sk-py', currentY.toFixed(4));
+      if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+        raf = window.requestAnimationFrame(apply);
+      } else {
+        raf = 0;
+      }
+    };
+    if (finePointer) {
+      hero.addEventListener('pointermove', (event) => {
+        const rect = hero.getBoundingClientRect();
+        targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+        if (!raf) raf = window.requestAnimationFrame(apply);
+      }, { passive: true });
+      hero.addEventListener('pointerleave', () => {
+        targetX = 0;
+        targetY = 0;
+        if (!raf) raf = window.requestAnimationFrame(apply);
+      }, { passive: true });
+    }
+  }
+
+  /* ---------- 文章卡 3D tilt + 光晕跟随（仅桌面精细指针） ---------- */
+  if (finePointer && !reduced) {
+    const tiltEls = document.querySelectorAll<HTMLElement>(
+      '.card-main, .category-card, .card-row .card-link',
+    );
+    tiltEls.forEach((el) => {
+      let raf = 0;
+      el.addEventListener('pointermove', (event) => {
+        const rect = el.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        if (raf) return;
+        raf = window.requestAnimationFrame(() => {
+          raf = 0;
+          el.style.setProperty('--sk-mx', `${(x * 100).toFixed(1)}%`);
+          el.style.setProperty('--sk-my', `${(y * 100).toFixed(1)}%`);
+          el.style.setProperty('--sk-ry', `${((x - 0.5) * 7).toFixed(2)}deg`);
+          el.style.setProperty('--sk-rx', `${((0.5 - y) * 7).toFixed(2)}deg`);
+        });
+      }, { passive: true });
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--sk-rx', '0deg');
+        el.style.setProperty('--sk-ry', '0deg');
+      }, { passive: true });
+    });
+  }
+
+  /* ---------- 滚动显现 + Tagline 星光点亮 ---------- */
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const tagline = document.querySelector('[data-tagline]');
+  if (reduced || !('IntersectionObserver' in window)) {
+    revealEls.forEach((el) => el.classList.add('is-revealed'));
+    tagline?.classList.add('is-lit');
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add(
+            entry.target.hasAttribute('data-tagline') ? 'is-lit' : 'is-revealed',
+          );
+          io.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -8% 0px' },
+    );
+    revealEls.forEach((el) => io.observe(el));
+    if (tagline) io.observe(tagline);
+  }
+
+  /* ---------- 彗星进度线 + 红绳时间线 + Hero 滚动缩放 + 回顶 ---------- */
+  const progressBar = document.querySelector<HTMLElement>('[data-sk-progress]');
+  const timeline = document.querySelector<HTMLElement>('[data-timeline]');
+  const backtop = document.querySelector<HTMLButtonElement>('[data-backtop]');
+  let ticking = false;
+  const updateScroll = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
+    if (hero && !reduced) {
+      const heroRatio = Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero.offsetHeight)));
+      hero.style.setProperty('--sk-scroll', heroRatio.toFixed(4));
+    }
+    if (timeline) {
+      const rect = timeline.getBoundingClientRect();
+      const total = rect.height - window.innerHeight * 0.4;
+      const done = Math.min(1, Math.max(0, (window.innerHeight * 0.75 - rect.top) / Math.max(1, total)));
+      timeline.style.setProperty('--sk-timeline', String(done));
+    }
+    if (backtop) backtop.hidden = window.scrollY < 640;
+    document.querySelector('.site-header')?.classList.toggle('sk-nav-compact', window.scrollY > 90);
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScroll);
+    }
+  };
+  updateScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  backtop?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- 加码：电影开场 / 可玩天空 / 黄昏滑杆 / 结绳 / 胶片卷轴 / 涟漪 ---------- */
+  const sky = () => (window as any).__skSky as
+    | { spawnMeteor:(x:number,y:number,p?:number)=>void; burst:(x:number,y:number,n?:number)=>void;
+        setStarAlpha:(v:number)=>void; size:()=>{width:number;height:number} }
+    | undefined;
+
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('sk-open')));
+  document.querySelector('[data-sk-curtain]')?.addEventListener('click', () => document.body.classList.add('sk-open'));
+
+  if (hero && !reduced) {
+    // 周期彗星：克制地每 9 秒一颗
+    const periodic = () => {
+      const api = sky(); if (!api) return;
+      const { width } = api.size();
+      if (window.scrollY < hero.offsetHeight) api.spawnMeteor(width * (0.72 + Math.random() * 0.24), -20, 1.15);
+    };
+    window.setTimeout(periodic, 1600);
+    window.setInterval(periodic, 9000);
+
+    // 点击天空召唤流星（不拦截交互元素）
+    hero.addEventListener('pointerdown', (event) => {
+      if ((event.target as HTMLElement).closest('a, button, input, .sk-time-panel')) return;
+      const rect = hero.getBoundingClientRect();
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      sky()?.spawnMeteor(x + 190, y - 120, 1);
+      sky()?.burst(x, y, 20);
+    }, { passive: true });
+
+    // 鼠标彗星尾迹光点（桌面）
+    if (finePointer) {
+      let last = 0;
+      hero.addEventListener('pointermove', (event) => {
+        const now = performance.now();
+        if (now - last < 42) return; last = now;
+        const rect = hero.getBoundingClientRect();
+        sky()?.burst(event.clientX - rect.left, event.clientY - rect.top, 2);
+      }, { passive: true });
+    }
+  }
+
+  // 黄昏时刻滑杆：昼(0) 黄昏(50) 夜(100)，松手吸附
+  const timeRange = document.querySelector<HTMLInputElement>('[data-sk-time]');
+  const timeName = document.querySelector('[data-sk-time-name]');
+  const applyTime = (v: number) => {
+    if (!hero) return;
+    const t = v / 100;
+    hero.style.setProperty('--sk-time', t.toFixed(3));
+    sky()?.setStarAlpha(0.12 + t * 1.05);
+    if (timeName) timeName.textContent = v < 25 ? '昼' : v > 75 ? '夜' : '黄昏';
+  };
+  if (timeRange) {
+    applyTime(Number(timeRange.value));
+    timeRange.addEventListener('input', () => applyTime(Number(timeRange.value)), { passive: true });
+    timeRange.addEventListener('change', () => {
+      const v = Number(timeRange.value);
+      const snapped = v < 25 ? 0 : v > 75 ? 100 : 50;
+      timeRange.value = String(snapped); applyTime(snapped);
+    });
+  }
+
+  // 结绳：全屏流星雨 + 标语逐字重亮，6 秒冷却
+  const knotBtn = document.querySelector<HTMLButtonElement>('[data-sk-knot]');
+  knotBtn?.addEventListener('click', () => {
+    if (knotBtn.disabled) return;
+    knotBtn.disabled = true;
+    knotBtn.classList.remove('is-pulled'); void knotBtn.offsetWidth; knotBtn.classList.add('is-pulled');
+    const api = sky();
+    if (api && !reduced) {
+      const { width } = api.size();
+      for (let i = 0; i < 20; i++) {
+        window.setTimeout(() => api.spawnMeteor(width * (0.35 + Math.random() * 0.65), Math.random() * 120, 0.9 + Math.random() * 0.5), i * 95);
+      }
+    }
+    const tl = document.querySelector('[data-tagline]');
+    if (tl) { tl.classList.remove('is-lit'); void (tl as HTMLElement).offsetWidth; tl.classList.add('is-lit'); }
+    window.setTimeout(() => { knotBtn.disabled = false; }, 6000);
+  });
+
+  // 精选胶片卷轴：拖拽 + 滚轮横移 + 红绳进度
+  const film = document.querySelector<HTMLElement>('.featured-grid');
+  const filmBar = document.querySelector<HTMLElement>('[data-film-progress]');
+  if (film) {
+    const syncFilm = () => {
+      const max = film.scrollWidth - film.clientWidth;
+      const r = max > 0 ? film.scrollLeft / max : 0;
+      if (filmBar) filmBar.style.transform = `scaleX(${0.12 + r * 0.88})`;
+    };
+    film.addEventListener('scroll', () => requestAnimationFrame(syncFilm), { passive: true });
+    syncFilm();
+    let dragging = false, startX = 0, startScroll = 0, moved = false;
+    film.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      dragging = true; moved = false; startX = e.clientX; startScroll = film.scrollLeft;
+      film.classList.add('is-dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      film.scrollLeft = startScroll - dx;
+    }, { passive: true });
+    window.addEventListener('pointerup', () => { dragging = false; film.classList.remove('is-dragging'); }, { passive: true });
+    film.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    film.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && film.scrollWidth > film.clientWidth) {
+        const atStart = film.scrollLeft <= 0 && e.deltaY < 0;
+        const atEnd = film.scrollLeft >= film.scrollWidth - film.clientWidth - 1 && e.deltaY > 0;
+        if (!atStart && !atEnd) { e.preventDefault(); film.scrollLeft += e.deltaY; }
+      }
+    }, { passive: false });
+  }
+
+  // 按钮光晕涟漪
+  if (!reduced) {
+    document.querySelectorAll<HTMLElement>('.sk-btn').forEach((btn) => {
+      btn.addEventListener('pointerdown', (event) => {
+        const rect = btn.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        const size = Math.max(rect.width, rect.height) * 2.1;
+        ripple.className = 'sk-ripple';
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${event.clientX - rect.left}px`;
+        ripple.style.top = `${event.clientY - rect.top}px`;
+        btn.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 800);
+      }, { passive: true });
+    });
+  }
+</script>
