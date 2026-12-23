@@ -152,7 +152,7 @@ const taglineChars = taglineLines.map((line) =>
   if (hero && canvas) {
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       let width = 0;
       let height = 0;
       type Particle = {
@@ -165,8 +165,8 @@ const taglineChars = taglineLines.map((line) =>
       type Spark = { x:number; y:number; vx:number; vy:number; life:number; max:number; r:number };
       const meteors: Meteor[] = [];
       const sparks: Spark[] = [];
-      const spawnMeteor = (x:number, y:number, power=1) => { if (meteors.length > 42) return; const a = Math.PI * (0.78 + Math.random()*0.12); const sp = (4.2 + Math.random()*2.6) * power; meteors.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.62,life:0,max:95+Math.random()*45,hue:Math.random()}); };
-      const burst = (x:number,y:number,n=16) => { for(let i=0;i<n && sparks.length<260;i++){ const a=Math.random()*Math.PI*2, sp=0.4+Math.random()*2.2; sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.4,life:0,max:34+Math.random()*30,r:0.8+Math.random()*1.8}); } };
+      const spawnMeteor = (x:number, y:number, power=1) => { if (meteors.length > 24) return; const a = Math.PI * (0.78 + Math.random()*0.12); const sp = (4.2 + Math.random()*2.6) * power; meteors.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.62,life:0,max:95+Math.random()*45,hue:Math.random()}); };
+      const burst = (x:number,y:number,n=12) => { for(let i=0;i<n && sparks.length<140;i++){ const a=Math.random()*Math.PI*2, sp=0.4+Math.random()*2.2; sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.4,life:0,max:34+Math.random()*30,r:0.8+Math.random()*1.8}); } };
       (window as any).__skSky = { spawnMeteor, burst, setStarAlpha:(v:number)=>{starAlpha=v;}, size:()=>({width,height}) };
       const seed = () => {
         const rect = hero.getBoundingClientRect();
@@ -175,7 +175,7 @@ const taglineChars = taglineLines.map((line) =>
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const count = finePointer ? Math.min(150, Math.floor(width / 9)) : 42;
+        const count = finePointer ? Math.min(80, Math.floor(width / 16)) : 30;
         particles = Array.from({ length: count }, () => ({
           x: Math.random() * width,
           y: Math.random() * height * 0.85,
@@ -187,8 +187,23 @@ const taglineChars = taglineLines.map((line) =>
           warm: Math.random() < 0.35,
         }));
       };
+      // 发光精灵预渲染一次，绘制时 drawImage，替代每粒每帧 shadowBlur
+      const makeSprite = (inner: string, outer: string) => {
+        const c = document.createElement('canvas'); c.width = c.height = 32;
+        const g = c.getContext('2d')!;
+        const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        grad.addColorStop(0, inner); grad.addColorStop(0.35, outer); grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad; g.fillRect(0, 0, 32, 32);
+        return c;
+      };
+      const spriteWarm = makeSprite('rgba(255,214,170,1)', 'rgba(255,170,100,0.45)');
+      const spriteCool = makeSprite('rgba(230,240,255,1)', 'rgba(170,200,255,0.45)');
       seed();
-      window.addEventListener('resize', seed, { passive: true });
+      let resizeTimer = 0;
+      window.addEventListener('resize', () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(seed, 180);
+      }, { passive: true });
 
       let raf = 0;
       let visible = true;
@@ -203,15 +218,19 @@ const taglineChars = taglineLines.map((line) =>
             if (p.x > width + 4) p.x = -4;
           }
           const twinkle = (reduced ? 0.75 : 0.45 + 0.55 * Math.abs(Math.sin(p.phase + t * 0.001 * p.speed))) * starAlpha;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.warm
-            ? `rgba(255, 196, 140, ${0.85 * twinkle})`
-            : `rgba(220, 232, 255, ${0.9 * twinkle})`;
-          ctx.shadowBlur = p.r > 1.6 ? 8 : 0;
-          ctx.shadowColor = p.warm ? 'rgba(255,170,100,0.9)' : 'rgba(170,200,255,0.9)';
-          ctx.fill();
-          ctx.shadowBlur = 0;
+          if (p.r > 1.4) {
+            const size = p.r * 9;
+            ctx.globalAlpha = Math.min(1, twinkle);
+            ctx.drawImage(p.warm ? spriteWarm : spriteCool, p.x - size / 2, p.y - size / 2, size, size);
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.warm
+              ? `rgba(255, 196, 140, ${0.85 * twinkle})`
+              : `rgba(220, 232, 255, ${0.9 * twinkle})`;
+            ctx.fill();
+          }
         }
         for (let i = meteors.length - 1; i >= 0; i--) {
           const m = meteors[i]; m.life++; m.x += m.vx; m.y += m.vy;
@@ -221,19 +240,21 @@ const taglineChars = taglineLines.map((line) =>
           grad.addColorStop(0.25, `rgba(255,183,140,${0.75*fade})`);
           grad.addColorStop(0.6, `rgba(150,190,255,${0.35*fade})`);
           grad.addColorStop(1, 'rgba(150,190,255,0)');
-          ctx.strokeStyle = grad; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
-          ctx.shadowBlur = 16; ctx.shadowColor = 'rgba(255,190,140,0.95)';
+          ctx.lineCap = 'round';
+          // 双层描边模拟光晕，不用 shadowBlur
+          ctx.strokeStyle = `rgba(255,170,110,${0.22*fade})`; ctx.lineWidth = 9;
           ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 24, m.y - m.vy * 24); ctx.stroke();
-          ctx.shadowBlur = 0;
+          ctx.strokeStyle = grad; ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 24, m.y - m.vy * 24); ctx.stroke();
           ctx.beginPath(); ctx.arc(m.x, m.y, 3.1, 0, Math.PI*2); ctx.fillStyle = `rgba(255,250,238,${fade})`; ctx.fill();
-          if (Math.random() < 0.75) sparks.push({x:m.x,y:m.y,vx:(Math.random()-0.5)*0.7,vy:(Math.random()-0.5)*0.7,life:0,max:26+Math.random()*22,r:0.7+Math.random()*1.4});
+          if (Math.random() < 0.45 && sparks.length < 140) sparks.push({x:m.x,y:m.y,vx:(Math.random()-0.5)*0.7,vy:(Math.random()-0.5)*0.7,life:0,max:26+Math.random()*22,r:0.7+Math.random()*1.4});
           if (m.life >= m.max || m.x < -180 || m.y > height + 80) { burst(m.x, m.y, 12); meteors.splice(i,1); }
         }
         for (let i = sparks.length - 1; i >= 0; i--) {
           const sp = sparks[i]; sp.life++; sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.012;
           const a = 1 - sp.life / sp.max;
           ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI*2);
-          ctx.fillStyle = `rgba(255,214,170,${0.9*a})`; ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(255,180,120,0.9)'; ctx.fill(); ctx.shadowBlur = 0;
+          ctx.fillStyle = `rgba(255,214,170,${0.9*a})`; ctx.fill();
           if (sp.life >= sp.max) sparks.splice(i,1);
         }
         if (!reduced && visible) raf = window.requestAnimationFrame(draw);
@@ -268,10 +289,12 @@ const taglineChars = taglineLines.map((line) =>
       }
     };
     if (finePointer) {
+      let heroRect: DOMRect | null = null;
+      hero.addEventListener('pointerenter', () => { heroRect = hero.getBoundingClientRect(); }, { passive: true });
       hero.addEventListener('pointermove', (event) => {
-        const rect = hero.getBoundingClientRect();
-        targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-        targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+        if (!heroRect) heroRect = hero.getBoundingClientRect();
+        targetX = ((event.clientX - heroRect.left) / heroRect.width - 0.5) * 2;
+        targetY = ((event.clientY - heroRect.top) / heroRect.height - 0.5) * 2;
         if (!raf) raf = window.requestAnimationFrame(apply);
       }, { passive: true });
       hero.addEventListener('pointerleave', () => {
@@ -289,8 +312,10 @@ const taglineChars = taglineLines.map((line) =>
     );
     tiltEls.forEach((el) => {
       let raf = 0;
+      let rect: DOMRect | null = null;
+      el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); }, { passive: true });
       el.addEventListener('pointermove', (event) => {
-        const rect = el.getBoundingClientRect();
+        if (!rect) rect = el.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
         if (raf) return;
@@ -303,6 +328,7 @@ const taglineChars = taglineLines.map((line) =>
         });
       }, { passive: true });
       el.addEventListener('pointerleave', () => {
+        rect = null;
         el.style.setProperty('--sk-rx', '0deg');
         el.style.setProperty('--sk-ry', '0deg');
       }, { passive: true });
@@ -336,25 +362,38 @@ const taglineChars = taglineLines.map((line) =>
   const progressBar = document.querySelector<HTMLElement>('[data-sk-progress]');
   const timeline = document.querySelector<HTMLElement>('[data-timeline]');
   const backtop = document.querySelector<HTMLButtonElement>('[data-backtop]');
+  const headerEl = document.querySelector('.site-header');
   let ticking = false;
+  let lastCompact = false;
+  let lastBacktopHidden = true;
   const updateScroll = () => {
     ticking = false;
     const doc = document.documentElement;
     const max = doc.scrollHeight - window.innerHeight;
     const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
-    if (hero && !reduced) {
+    if (hero && !reduced && window.scrollY < window.innerHeight * 1.2) {
       const heroRatio = Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero.offsetHeight)));
       hero.style.setProperty('--sk-scroll', heroRatio.toFixed(4));
     }
-    if (timeline) {
+    if (timeline && window.scrollY > window.innerHeight * 0.6) {
       const rect = timeline.getBoundingClientRect();
-      const total = rect.height - window.innerHeight * 0.4;
-      const done = Math.min(1, Math.max(0, (window.innerHeight * 0.75 - rect.top) / Math.max(1, total)));
-      timeline.style.setProperty('--sk-timeline', String(done));
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        const total = rect.height - window.innerHeight * 0.4;
+        const done = Math.min(1, Math.max(0, (window.innerHeight * 0.75 - rect.top) / Math.max(1, total)));
+        timeline.style.setProperty('--sk-timeline', String(done));
+      }
     }
-    if (backtop) backtop.hidden = window.scrollY < 640;
-    document.querySelector('.site-header')?.classList.toggle('sk-nav-compact', window.scrollY > 90);
+    const backtopHidden = window.scrollY < 640;
+    if (backtop && backtopHidden !== lastBacktopHidden) {
+      lastBacktopHidden = backtopHidden;
+      backtop.hidden = backtopHidden;
+    }
+    const compact = window.scrollY > 90;
+    if (compact !== lastCompact) {
+      lastCompact = compact;
+      headerEl?.classList.toggle('sk-nav-compact', compact);
+    }
   };
   const onScroll = () => {
     if (!ticking) {
@@ -386,7 +425,7 @@ const taglineChars = taglineLines.map((line) =>
       if (window.scrollY < hero.offsetHeight) api.spawnMeteor(width * (0.72 + Math.random() * 0.24), -20, 1.15);
     };
     window.setTimeout(periodic, 1600);
-    window.setInterval(periodic, 9000);
+    window.setInterval(periodic, 12000);
 
     // 点击天空召唤流星（不拦截交互元素）
     hero.addEventListener('pointerdown', (event) => {
@@ -402,9 +441,9 @@ const taglineChars = taglineLines.map((line) =>
       let last = 0;
       hero.addEventListener('pointermove', (event) => {
         const now = performance.now();
-        if (now - last < 42) return; last = now;
+        if (now - last < 70) return; last = now;
         const rect = hero.getBoundingClientRect();
-        sky()?.burst(event.clientX - rect.left, event.clientY - rect.top, 2);
+        sky()?.burst(event.clientX - rect.left, event.clientY - rect.top, 1);
       }, { passive: true });
     }
   }
@@ -456,7 +495,8 @@ const taglineChars = taglineLines.map((line) =>
       const r = max > 0 ? film.scrollLeft / max : 0;
       if (filmBar) filmBar.style.transform = `scaleX(${0.12 + r * 0.88})`;
     };
-    film.addEventListener('scroll', () => requestAnimationFrame(syncFilm), { passive: true });
+    let filmRaf = 0;
+    film.addEventListener('scroll', () => { if (!filmRaf) filmRaf = requestAnimationFrame(() => { filmRaf = 0; syncFilm(); }); }, { passive: true });
     syncFilm();
     let dragging = false, startX = 0, startScroll = 0, moved = false;
     film.addEventListener('pointerdown', (e) => {
