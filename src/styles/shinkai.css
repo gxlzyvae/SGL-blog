@@ -1,0 +1,1619 @@
+/* ============================================================
+   首页：新海诚《你的名字》视觉语言（原创背景图，非电影剧照）
+   作用域：body.home-shinkai（仅首页，其他页面不受影响）
+   黄昏蓝紫粉橙渐变 · 彗星 · 发光云层 · 红色结绳 · 星尘
+   ============================================================ */
+
+body.home-shinkai {
+  --sk-night: #0c1130;
+  --sk-night-2: #161b45;
+  --sk-ink: #f4f6ff;
+  --sk-muted: #b7c1e6;
+  --sk-faint: #8b96c4;
+  --sk-gold: #ffb36b;
+  --sk-pink: #ff9ec7;
+  --sk-cord: #ff4d5e;
+  --sk-cord-2: #ff7a59;
+  --sk-glass: rgb(255 255 255 / 0.07);
+  --sk-glass-strong: rgb(255 255 255 / 0.12);
+  --sk-border: rgb(255 255 255 / 0.16);
+  --sk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 把全站组件变量翻到黄昏星空色板，组件自动跟随 */
+  --color-paper: #0c1130;
+  --color-paper-deep: #12173c;
+  --color-ink: #f4f6ff;
+  --color-ink-soft: #dde4ff;
+  --color-muted: #a9b4dc;
+  --color-rule: rgb(255 255 255 / 0.14);
+  --color-accent: #ff8a5c;
+  --color-accent-soft: #ffb36b;
+  --color-card: rgb(255 255 255 / 0.06);
+
+  background:
+    radial-gradient(120% 60% at 85% 0%, rgb(255 122 89 / 0.16), transparent 55%),
+    radial-gradient(90% 50% at 8% 22%, rgb(90 110 255 / 0.18), transparent 60%),
+    linear-gradient(180deg, #0c1130 0%, #141a44 42%, #1b1c4a 72%, #0c1130 100%);
+  background-color: var(--sk-night);
+  background-image:
+    radial-gradient(120% 60% at 85% 0%, rgb(255 122 89 / 0.16), transparent 55%),
+    radial-gradient(90% 50% at 8% 22%, rgb(90 110 255 / 0.18), transparent 60%),
+    linear-gradient(180deg, #0c1130 0%, #141a44 42%, #1b1c4a 72%, #0c1130 100%);
+  color: var(--sk-ink);
+}
+
+html.dark body.home-shinkai {
+  --color-paper: #0c1130;
+  --color-paper-deep: #12173c;
+  --color-ink: #f4f6ff;
+  --color-ink-soft: #dde4ff;
+  --color-muted: #a9b4dc;
+  --color-rule: rgb(255 255 255 / 0.14);
+  --color-accent: #ff8a5c;
+  --color-accent-soft: #ffb36b;
+  --color-card: rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+
+body.home-shinkai ::selection {
+  background: rgb(255 77 94 / 0.45);
+  color: #fff;
+}
+
+body.home-shinkai :focus-visible {
+  outline: 2px solid var(--sk-gold);
+  outline-offset: 3px;
+}
+
+/* ---------- 顶部导航：透明毛玻璃融入天空 ---------- */
+body.home-shinkai .site-header {
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  background: linear-gradient(180deg, rgb(10 14 44 / 0.42), rgb(10 14 44 / 0.12));
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+body.home-shinkai .site-header.is-scrolled {
+  background: rgb(12 17 48 / 0.72);
+  box-shadow: 0 12px 40px -18px rgb(0 0 0 / 0.8);
+}
+
+body.home-shinkai .wordmark,
+body.home-shinkai .wordmark:hover .wordmark-text {
+  color: #fff;
+}
+
+body.home-shinkai .wordmark-mark {
+  border-color: rgb(255 255 255 / 0.75);
+}
+
+body.home-shinkai .wordmark-mark::after {
+  background: var(--sk-cord);
+  box-shadow: 0 0 10px rgb(255 77 94 / 0.9);
+}
+
+body.home-shinkai .nav-link {
+  color: rgb(235 240 255 / 0.78);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+body.home-shinkai .nav-link:hover,
+body.home-shinkai .nav-link.is-current {
+  color: #fff;
+}
+
+body.home-shinkai .nav-link.is-current::after {
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sk-cord), var(--sk-gold));
+  box-shadow: 0 0 12px rgb(255 122 89 / 0.8);
+}
+
+body.home-shinkai .search-link,
+body.home-shinkai .theme-toggle,
+body.home-shinkai .menu-button {
+  color: rgb(235 240 255 / 0.85);
+  min-width: 44px;
+  min-height: 44px;
+}
+
+body.home-shinkai .search-link:hover,
+body.home-shinkai .theme-toggle:hover,
+body.home-shinkai .menu-button:hover {
+  color: #fff;
+}
+
+body.home-shinkai .menu-panel {
+  background: rgb(13 18 52 / 0.94);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  color: var(--sk-ink);
+}
+
+body.home-shinkai .menu-link {
+  color: var(--sk-ink);
+  min-height: 48px;
+}
+
+body.home-shinkai .menu-index,
+body.home-shinkai .menu-label-en,
+body.home-shinkai .menu-kicker,
+body.home-shinkai .menu-meta {
+  color: var(--sk-faint);
+}
+
+/* ---------- 彗星滚动进度线 ---------- */
+body.home-shinkai .sk-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 80;
+  pointer-events: none;
+}
+
+body.home-shinkai .sk-progress span {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--sk-cord), var(--sk-cord-2), var(--sk-gold), #fff3e0);
+  box-shadow: 0 0 14px rgb(255 150 90 / 0.85);
+}
+
+/* ============================================================
+   Hero：全屏黄昏彗星海报
+   ============================================================ */
+body.home-shinkai .sk-hero {
+  --sk-px: 0;
+  --sk-py: 0;
+  --sk-scroll: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: calc(var(--header-height) * -1);
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+}
+
+body.home-shinkai .sk-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+}
+
+body.home-shinkai .sk-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 42%;
+  transform:
+    translate3d(calc(var(--sk-px) * -14px), calc(var(--sk-py) * -9px + var(--sk-scroll) * 64px), 0)
+    scale(calc(1.09 + var(--sk-scroll) * 0.07));
+  will-change: transform;
+}
+
+body.home-shinkai .sk-hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(8 11 38 / 0.66) 0%, rgb(8 11 38 / 0.34) 42%, transparent 68%),
+    linear-gradient(180deg, rgb(8 11 38 / 0.38) 0%, transparent 26%, transparent 52%, rgb(12 17 48 / 0.55) 82%, var(--sk-night) 100%);
+}
+
+body.home-shinkai .sk-comet-glow {
+  position: absolute;
+  top: 6%;
+  right: 9%;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 196 140 / 0.5), rgb(255 140 170 / 0.18) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: sk-comet-breathe 5.5s var(--sk-ease) infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes sk-comet-breathe {
+  from { opacity: 0.55; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+
+body.home-shinkai .sk-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+body.home-shinkai .sk-mist {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  height: 180px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 50%, rgb(255 190 210 / 0.22), transparent 70%);
+  filter: blur(28px);
+  will-change: transform;
+}
+
+body.home-shinkai .sk-mist-a {
+  bottom: 12%;
+  transform: translate3d(calc(var(--sk-px) * 22px), 0, 0);
+  animation: sk-mist-drift 16s var(--sk-ease) infinite alternate;
+}
+
+body.home-shinkai .sk-mist-b {
+  bottom: -4%;
+  height: 220px;
+  background: radial-gradient(50% 100% at 50% 50%, rgb(140 160 255 / 0.2), transparent 70%);
+  transform: translate3d(calc(var(--sk-px) * -30px), 0, 0);
+  animation: sk-mist-drift 22s var(--sk-ease) infinite alternate-reverse;
+}
+
+@keyframes sk-mist-drift {
+  from { margin-left: -2.5%; opacity: 0.7; }
+  to { margin-left: 2.5%; opacity: 1; }
+}
+
+body.home-shinkai .sk-hero-inner {
+  position: relative;
+  z-index: 2;
+  padding-top: calc(var(--header-height) + 64px);
+  padding-bottom: 128px;
+  transform: translate3d(calc(var(--sk-px) * 7px), calc(var(--sk-py) * 5px), 0);
+}
+
+body.home-shinkai .sk-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--sk-border);
+  border-radius: 999px;
+  background: rgb(16 20 58 / 0.38);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  font-size: 12px;
+  line-height: 20px;
+  letter-spacing: 0.14em;
+  color: rgb(240 244 255 / 0.92);
+  animation: sk-rise 0.9s var(--sk-ease) both;
+}
+
+body.home-shinkai .sk-eyebrow-star {
+  color: var(--sk-gold);
+  text-shadow: 0 0 12px rgb(255 179 107 / 0.95);
+}
+
+body.home-shinkai .sk-eyebrow-sep {
+  color: var(--sk-pink);
+}
+
+body.home-shinkai .sk-hero-title {
+  margin-top: 24px;
+  font-family: var(--font-serif);
+  font-size: clamp(60px, 9.5vw, 128px);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow:
+    0 2px 30px rgb(20 16 70 / 0.65),
+    0 0 64px rgb(255 160 190 / 0.35);
+  animation: sk-rise 1s var(--sk-ease) 0.08s both;
+}
+
+body.home-shinkai .sk-title-line {
+  display: block;
+}
+
+body.home-shinkai .sk-title-line-2 {
+  background: linear-gradient(92deg, #fff 8%, #ffd9e8 48%, #ffc49b 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+body.home-shinkai .sk-title-punct {
+  font-size: 0.52em;
+  vertical-align: 0.08em;
+  margin-left: 0.04em;
+  -webkit-text-fill-color: var(--sk-cord);
+  color: var(--sk-cord);
+  text-shadow: 0 0 26px rgb(255 77 94 / 0.85);
+}
+
+body.home-shinkai .sk-hero-tagline {
+  margin-top: 24px;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.6vw, 30px);
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 2px 20px rgb(16 12 60 / 0.8);
+  animation: sk-rise 1s var(--sk-ease) 0.16s both;
+}
+
+body.home-shinkai .sk-hero-intro {
+  margin-top: 12px;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: rgb(238 242 255 / 0.88);
+  text-shadow: 0 1px 14px rgb(10 10 44 / 0.85);
+  animation: sk-rise 1s var(--sk-ease) 0.24s both;
+}
+
+body.home-shinkai .sk-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+  animation: sk-rise 1s var(--sk-ease) 0.32s both;
+}
+
+body.home-shinkai .sk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition:
+    transform 0.45s var(--sk-ease),
+    box-shadow 0.45s var(--sk-ease),
+    background-color 0.3s var(--sk-ease),
+    border-color 0.3s var(--sk-ease);
+}
+
+body.home-shinkai .sk-btn-primary {
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: linear-gradient(94deg, var(--sk-cord), var(--sk-cord-2) 55%, #ff9a5c);
+  box-shadow:
+    0 14px 38px -10px rgb(255 77 94 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+body.home-shinkai .sk-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 46px -10px rgb(255 100 90 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+body.home-shinkai .sk-btn-ghost {
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.42);
+  background: rgb(18 22 64 / 0.3);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+}
+
+body.home-shinkai .sk-btn-ghost:hover {
+  transform: translateY(-2px);
+  background: rgb(255 255 255 / 0.16);
+  border-color: rgb(255 255 255 / 0.7);
+}
+
+body.home-shinkai .sk-btn:active {
+  transform: scale(0.98);
+}
+
+body.home-shinkai .sk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  animation: sk-rise 1s var(--sk-ease) 0.4s both;
+}
+
+body.home-shinkai .sk-chip {
+  padding: 5px 14px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  background: rgb(16 20 58 / 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12px;
+  line-height: 20px;
+  letter-spacing: 0.12em;
+  color: rgb(240 244 255 / 0.9);
+}
+
+@keyframes sk-rise {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+body.home-shinkai .sk-hero-vertical {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--header-height) + 72px);
+  right: 40px;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.5em;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.82);
+  text-shadow: 0 2px 16px rgb(10 10 44 / 0.9);
+}
+
+body.home-shinkai .sk-cord {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 260px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 14px rgb(255 77 94 / 0.9));
+}
+
+body.home-shinkai .sk-cord-path {
+  stroke-dasharray: 1800;
+  stroke-dashoffset: 1800;
+  animation: sk-cord-draw 2.4s var(--sk-ease) 0.5s forwards;
+}
+
+body.home-shinkai .sk-cord-path-soft {
+  animation-delay: 0.75s;
+}
+
+@keyframes sk-cord-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+body.home-shinkai .sk-cord-knot {
+  transform-origin: 720px 158px;
+  animation: sk-knot-pulse 3.6s var(--sk-ease) infinite alternate;
+}
+
+@keyframes sk-knot-pulse {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+
+body.home-shinkai .sk-scroll-hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+}
+
+body.home-shinkai .sk-scroll-line {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(180deg, transparent, #fff);
+  transform-origin: top;
+  animation: sk-scroll-drop 2.2s var(--sk-ease) infinite;
+}
+
+@keyframes sk-scroll-drop {
+  0% { transform: scaleY(0); opacity: 0; }
+  45% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1) translateY(10px); opacity: 0; }
+}
+
+/* ============================================================
+   下方区块：深蓝紫星空 + 玻璃卡 + 红绳线索
+   ============================================================ */
+body.home-shinkai [data-reveal] {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.8s var(--sk-ease),
+    transform 0.8s var(--sk-ease);
+}
+
+body.home-shinkai [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.home-shinkai .section-title.has-divider {
+  border-top: 0;
+  border-bottom: 1px solid var(--sk-border);
+  padding-top: 0;
+}
+
+body.home-shinkai .section-eyebrow,
+body.home-shinkai .kicker {
+  color: var(--sk-pink);
+  letter-spacing: 0.22em;
+}
+
+body.home-shinkai .section-h2 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 0 34px rgb(140 160 255 / 0.35);
+}
+
+body.home-shinkai .section-link {
+  min-height: 44px;
+  align-items: center;
+  color: var(--sk-muted);
+}
+
+body.home-shinkai .section-link:hover {
+  color: var(--sk-gold);
+  border-color: var(--sk-gold);
+}
+
+body.home-shinkai .featured,
+body.home-shinkai .latest,
+body.home-shinkai .categories {
+  padding-block: 80px 24px;
+}
+
+/* 精选主卡：玻璃拟态 + 光晕 */
+body.home-shinkai .card-main {
+  border: 1px solid var(--sk-border);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04) 55%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 30px 70px -34px rgb(0 0 0 / 0.85);
+  overflow: hidden;
+  transition:
+    transform 0.55s var(--sk-ease),
+    border-color 0.4s var(--sk-ease),
+    box-shadow 0.55s var(--sk-ease);
+}
+
+body.home-shinkai .card-main:hover {
+  transform: translateY(-6px);
+  border-color: rgb(255 179 107 / 0.55);
+  box-shadow:
+    0 38px 84px -32px rgb(0 0 0 / 0.9),
+    0 0 44px -12px rgb(255 140 110 / 0.55);
+}
+
+body.home-shinkai .card-main .card-body {
+  padding: 28px 32px 32px;
+}
+
+body.home-shinkai .card-main-cover,
+body.home-shinkai .card-side-cover,
+body.home-shinkai .card-grid-cover,
+body.home-shinkai .row-cover {
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+body.home-shinkai .card-main-cover {
+  border-radius: 0;
+}
+
+body.home-shinkai .cover-frame img {
+  transition: transform 0.9s var(--sk-ease);
+}
+
+body.home-shinkai .card-main:hover .cover-frame img,
+body.home-shinkai .card-row:hover .cover-frame img {
+  transform: scale(1.06);
+}
+
+body.home-shinkai .card-main-title,
+body.home-shinkai .row-title,
+body.home-shinkai .side-title,
+body.home-shinkai .category-name {
+  color: #fff;
+}
+
+body.home-shinkai .card-main:hover .card-main-title,
+body.home-shinkai .card-row:hover .row-title,
+body.home-shinkai .side-link:hover .side-title {
+  color: var(--sk-gold);
+}
+
+body.home-shinkai .card-desc,
+body.home-shinkai .row-desc,
+body.home-shinkai .side-meta,
+body.home-shinkai .category-desc {
+  color: var(--sk-muted);
+}
+
+body.home-shinkai .kicker-accent {
+  color: var(--sk-gold);
+}
+
+body.home-shinkai .card-cat,
+body.home-shinkai .card-cat-static {
+  color: var(--sk-pink);
+}
+
+/* 右栏：站点索引玻璃面板 */
+body.home-shinkai .featured-side {
+  border-left: 0;
+  padding-left: 0;
+}
+
+body.home-shinkai .site-stats {
+  border: 1px solid var(--sk-border);
+  border-radius: 24px;
+  background: var(--sk-glass);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  padding: 24px;
+}
+
+body.home-shinkai .stats-heading {
+  color: var(--sk-pink);
+}
+
+body.home-shinkai .stat-value {
+  color: #fff;
+  text-shadow: 0 0 22px rgb(255 179 107 / 0.35);
+}
+
+body.home-shinkai .stat-label,
+body.home-shinkai .stats-tags-label {
+  color: var(--sk-faint);
+}
+
+body.home-shinkai .stats-rows {
+  border-top-color: var(--sk-border);
+}
+
+body.home-shinkai .stat-row dt {
+  color: var(--sk-faint);
+}
+
+body.home-shinkai .stat-row dd {
+  color: var(--sk-ink);
+}
+
+body.home-shinkai .side-recent {
+  margin-top: 24px;
+  border: 1px solid var(--sk-border);
+  border-radius: 24px;
+  background: var(--sk-glass);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  padding: 24px;
+}
+
+body.home-shinkai .side-heading {
+  color: var(--sk-pink);
+}
+
+body.home-shinkai .side-scroll {
+  max-height: none;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+body.home-shinkai .side-item + .side-item {
+  border-top-color: var(--sk-border);
+}
+
+body.home-shinkai .side-link {
+  min-height: 44px;
+  transition: transform 0.45s var(--sk-ease);
+}
+
+body.home-shinkai .side-link:hover {
+  transform: translateX(6px);
+}
+
+body.home-shinkai .side-date {
+  color: var(--sk-gold);
+  font-size: 12px;
+}
+
+body.home-shinkai .side-more,
+body.home-shinkai .latest-more {
+  min-height: 44px;
+  align-items: center;
+  color: var(--sk-muted);
+  border-bottom-color: var(--sk-border);
+}
+
+body.home-shinkai .side-more:hover,
+body.home-shinkai .latest-more:hover {
+  color: var(--sk-gold);
+  border-color: var(--sk-gold);
+}
+
+/* Tagline：星光逐字点亮 */
+body.home-shinkai .sk-tagline {
+  position: relative;
+  overflow: hidden;
+  margin-top: 64px;
+  padding-block: 96px;
+  text-align: center;
+  background:
+    radial-gradient(70% 90% at 50% 110%, rgb(255 122 89 / 0.22), transparent 62%),
+    radial-gradient(60% 80% at 50% -10%, rgb(110 130 255 / 0.2), transparent 65%);
+}
+
+body.home-shinkai .sk-tagline-kicker {
+  justify-content: center;
+  color: var(--sk-gold);
+}
+
+body.home-shinkai .sk-tagline-text {
+  margin-top: 24px;
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 6vw, 72px);
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+body.home-shinkai .sk-char {
+  opacity: 0.14;
+  transition:
+    opacity 0.7s var(--sk-ease),
+    text-shadow 0.7s var(--sk-ease);
+  transition-delay: calc(var(--i) * 90ms);
+}
+
+body.home-shinkai .sk-tagline.is-lit .sk-char {
+  opacity: 1;
+  text-shadow:
+    0 0 26px rgb(255 200 160 / 0.55),
+    0 0 64px rgb(255 140 190 / 0.35);
+}
+
+body.home-shinkai .sk-char-accent {
+  color: var(--sk-gold);
+}
+
+/* 最新文章：红绳时间线 */
+body.home-shinkai .sk-latest-wrap {
+  position: relative;
+}
+
+body.home-shinkai .sk-latest-wrap .latest-list {
+  position: relative;
+  padding-left: 40px;
+}
+
+body.home-shinkai .sk-latest-wrap .latest-list::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--sk-cord) 0%,
+    var(--sk-cord-2) calc(var(--sk-timeline, 0) * 100%),
+    rgb(255 120 130 / 0.28) calc(var(--sk-timeline, 0) * 100%),
+    rgb(255 179 107 / 0.28) 100%
+  );
+  box-shadow: 0 0 14px rgb(255 90 100 / 0.45);
+}
+
+body.home-shinkai .card-row {
+  position: relative;
+}
+
+body.home-shinkai .card-row::before {
+  content: '';
+  position: absolute;
+  left: -40px;
+  top: 44px;
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--sk-cord);
+  background: var(--sk-night);
+  box-shadow: 0 0 14px rgb(255 77 94 / 0.8);
+  z-index: 1;
+  transition: transform 0.45s var(--sk-ease), background-color 0.3s var(--sk-ease);
+}
+
+body.home-shinkai .card-row:hover::before {
+  transform: scale(1.35);
+  background: var(--sk-cord);
+}
+
+body.home-shinkai .card-row .card-link {
+  border: 1px solid var(--sk-border);
+  border-radius: 20px;
+  background: var(--sk-glass);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  padding: 24px;
+  margin-bottom: 16px;
+  transition:
+    transform 0.5s var(--sk-ease),
+    border-color 0.4s var(--sk-ease),
+    box-shadow 0.5s var(--sk-ease);
+}
+
+body.home-shinkai .card-row .card-link:hover {
+  transform: translateX(8px);
+  border-color: rgb(255 158 199 / 0.55);
+  box-shadow: 0 24px 54px -28px rgb(0 0 0 / 0.9), 0 0 36px -14px rgb(255 140 190 / 0.6);
+}
+
+body.home-shinkai .card-row .card-link:active {
+  transform: scale(0.99);
+}
+
+/* 分类：星图玻璃卡 */
+body.home-shinkai .sk-category-band {
+  position: relative;
+  margin-top: 32px;
+  padding-bottom: 80px;
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(110 130 255 / 0.14), transparent 65%);
+}
+
+body.home-shinkai .category-grid {
+  border-top: 0;
+  gap: 16px;
+}
+
+body.home-shinkai .category-grid > li {
+  border-bottom: 0;
+}
+
+body.home-shinkai .category-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--sk-border);
+  border-radius: 24px;
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.035) 60%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  padding: 32px 28px;
+  min-height: 44px;
+  transition:
+    transform 0.55s var(--sk-ease),
+    border-color 0.4s var(--sk-ease),
+    box-shadow 0.55s var(--sk-ease);
+}
+
+body.home-shinkai .category-card::before {
+  content: '✦';
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  color: var(--sk-gold);
+  text-shadow: 0 0 14px rgb(255 179 107 / 0.95);
+  opacity: 0.75;
+  transition: transform 0.55s var(--sk-ease), opacity 0.3s var(--sk-ease);
+}
+
+body.home-shinkai .category-card:hover {
+  transform: translateY(-6px);
+  border-color: rgb(255 179 107 / 0.6);
+  box-shadow: 0 30px 64px -30px rgb(0 0 0 / 0.9), 0 0 40px -14px rgb(255 160 120 / 0.65);
+}
+
+body.home-shinkai .category-card:hover::before {
+  transform: rotate(72deg) scale(1.3);
+  opacity: 1;
+}
+
+body.home-shinkai .category-card:active {
+  transform: scale(0.99);
+}
+
+body.home-shinkai .category-index {
+  color: var(--sk-gold);
+  font-size: 12px;
+}
+
+body.home-shinkai .category-name {
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+body.home-shinkai .category-card:hover .category-name {
+  color: #fff;
+}
+
+body.home-shinkai .category-foot {
+  color: var(--sk-muted);
+}
+
+body.home-shinkai .category-card:hover .category-foot svg {
+  color: var(--sk-gold);
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* 页脚融入星空 */
+body.home-shinkai .site-footer {
+  border-top: 1px solid var(--sk-border);
+  background: linear-gradient(180deg, transparent, rgb(6 8 30 / 0.72));
+  color: var(--sk-muted);
+}
+
+body.home-shinkai .footer-wordmark {
+  color: #fff;
+}
+
+body.home-shinkai .footer-tagline,
+body.home-shinkai .footer-desc,
+body.home-shinkai .footer-copy {
+  color: var(--sk-muted);
+}
+
+body.home-shinkai .footer-col-title {
+  color: var(--sk-pink);
+}
+
+body.home-shinkai .site-footer a {
+  color: var(--sk-muted);
+}
+
+body.home-shinkai .site-footer a:hover {
+  color: var(--sk-gold);
+}
+
+body.home-shinkai .sk-backtop {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 70;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: linear-gradient(150deg, var(--sk-cord), var(--sk-cord-2));
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 16px 38px -12px rgb(255 77 94 / 0.85), 0 0 26px -6px rgb(255 140 110 / 0.8);
+  cursor: pointer;
+  transition: transform 0.45s var(--sk-ease), box-shadow 0.45s var(--sk-ease);
+}
+
+body.home-shinkai .sk-backtop:hover {
+  transform: translateY(-4px);
+}
+
+body.home-shinkai .sk-backtop:active {
+  transform: scale(0.96);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1023px) {
+  body.home-shinkai .sk-hero-vertical {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  body.home-shinkai .sk-hero {
+    min-height: 100svh;
+  }
+
+  body.home-shinkai .sk-hero-img {
+    object-position: 68% 38%;
+  }
+
+  body.home-shinkai .sk-hero-shade {
+    background:
+      linear-gradient(180deg, rgb(8 11 38 / 0.42) 0%, transparent 30%, rgb(12 17 48 / 0.42) 68%, var(--sk-night) 100%),
+      linear-gradient(90deg, rgb(8 11 38 / 0.45), transparent 75%);
+  }
+
+  body.home-shinkai .sk-hero {
+    align-items: center;
+  }
+
+  body.home-shinkai .sk-hero-inner {
+    padding-top: calc(var(--header-height) + 32px);
+    padding-bottom: 96px;
+    transform: none;
+  }
+
+  body.home-shinkai .sk-chips {
+    display: none;
+  }
+
+  body.home-shinkai .sk-hero-actions {
+    margin-top: 24px;
+  }
+
+  body.home-shinkai .sk-btn {
+    min-height: 48px;
+    padding: 10px 22px;
+    font-size: 15px;
+  }
+
+  body.home-shinkai .sk-hero-title {
+    font-size: clamp(52px, 15.5vw, 64px);
+  }
+
+  body.home-shinkai .sk-hero-tagline {
+    font-size: 20px;
+  }
+
+  body.home-shinkai .sk-hero-intro {
+    font-size: 15px;
+  }
+
+  body.home-shinkai .sk-cord {
+    height: 130px;
+  }
+
+  body.home-shinkai .sk-cord-knot {
+    display: none;
+  }
+
+  body.home-shinkai .sk-comet-glow {
+    width: 210px;
+    height: 210px;
+    top: 10%;
+    right: 2%;
+  }
+
+  body.home-shinkai .featured,
+  body.home-shinkai .latest,
+  body.home-shinkai .categories {
+    padding-block: 64px 16px;
+  }
+
+  body.home-shinkai .card-main .card-body {
+    padding: 24px;
+  }
+
+  body.home-shinkai .sk-tagline {
+    padding-block: 72px;
+  }
+
+  body.home-shinkai .sk-latest-wrap .latest-list {
+    padding-left: 28px;
+  }
+
+  body.home-shinkai .card-row::before {
+    left: -28px;
+    top: 38px;
+  }
+
+  body.home-shinkai .card-row .card-link {
+    padding: 20px;
+  }
+
+  body.home-shinkai .card-row .card-link:hover {
+    transform: translateY(-4px);
+  }
+
+  body.home-shinkai .category-card {
+    padding: 28px 24px;
+  }
+}
+
+/* ---------- 减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.home-shinkai .sk-comet-glow,
+  body.home-shinkai .sk-mist,
+  body.home-shinkai .sk-scroll-line,
+  body.home-shinkai .sk-cord-knot {
+    animation: none;
+  }
+
+  body.home-shinkai .sk-cord-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  body.home-shinkai .sk-eyebrow,
+  body.home-shinkai .sk-hero-title,
+  body.home-shinkai .sk-hero-tagline,
+  body.home-shinkai .sk-hero-intro,
+  body.home-shinkai .sk-hero-actions,
+  body.home-shinkai .sk-chips {
+    animation: none;
+  }
+
+  body.home-shinkai [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.3s var(--sk-ease);
+  }
+
+  body.home-shinkai .sk-char {
+    transition-delay: 0ms;
+  }
+
+  body.home-shinkai .sk-hero-img,
+  body.home-shinkai .sk-hero-inner {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   动效与交互强化：入场编排 / 彗星扫光 / 多层视差 / 3D tilt
+   ============================================================ */
+
+/* 入场编排：眉题 → 标题逐行揭幕 → 标语 → intro → 按钮 → 签条 */
+body.home-shinkai .sk-eyebrow { animation-delay: 0.1s; }
+
+body.home-shinkai .sk-hero-title {
+  animation: none;
+}
+
+body.home-shinkai .sk-title-mask {
+  display: block;
+}
+
+body.home-shinkai .sk-title-line {
+  display: block;
+  clip-path: inset(-12% -6% 108% -6%);
+  transform: translateY(46%) rotate(1.2deg);
+  transform-origin: 0 100%;
+  animation: sk-title-reveal 1.15s var(--sk-ease) forwards;
+}
+
+body.home-shinkai .sk-title-line-1 { animation-delay: 0.28s; }
+body.home-shinkai .sk-title-line-2 { animation-delay: 0.46s; }
+
+@keyframes sk-title-reveal {
+  to {
+    clip-path: inset(-12% -6% -14% -6%);
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+body.home-shinkai .sk-hero-tagline { animation-delay: 0.78s; }
+body.home-shinkai .sk-hero-intro { animation-delay: 0.92s; }
+body.home-shinkai .sk-hero-actions { animation-delay: 1.06s; }
+body.home-shinkai .sk-chips { animation-delay: 1.2s; }
+
+body.home-shinkai .sk-hero-vertical {
+  animation: sk-fade-in 1.4s var(--sk-ease) 1.25s both;
+}
+
+body.home-shinkai .sk-scroll-hint {
+  animation: sk-fade-in 1.2s var(--sk-ease) 1.55s both;
+}
+
+@keyframes sk-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 彗星光尾扫过 Hero（入场一次） */
+body.home-shinkai .sk-comet-sweep {
+  position: absolute;
+  top: -18%;
+  right: -30%;
+  width: 62%;
+  height: 130%;
+  background: linear-gradient(
+    102deg,
+    transparent 38%,
+    rgb(255 210 170 / 0.16) 47%,
+    rgb(255 240 220 / 0.42) 50%,
+    rgb(255 170 200 / 0.16) 53%,
+    transparent 62%
+  );
+  transform: translateX(46%) skewX(-14deg);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: sk-comet-sweep 2.1s var(--sk-ease) 0.65s both;
+}
+
+@keyframes sk-comet-sweep {
+  0% { transform: translateX(46%) skewX(-14deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translateX(-118%) skewX(-14deg); opacity: 0; }
+}
+
+/* 多层视差深度：背景最慢，标题/按钮更快，竖排反向 */
+body.home-shinkai .sk-hero-title {
+  translate: calc(var(--sk-px) * 10px) calc(var(--sk-py) * 6px);
+}
+
+body.home-shinkai .sk-eyebrow {
+  translate: calc(var(--sk-px) * 5px) calc(var(--sk-py) * 3px);
+}
+
+body.home-shinkai .sk-hero-actions,
+body.home-shinkai .sk-chips {
+  translate: calc(var(--sk-px) * 13px) calc(var(--sk-py) * 8px);
+}
+
+body.home-shinkai .sk-stars {
+  transform: translate3d(calc(var(--sk-px) * -20px), calc(var(--sk-py) * -12px), 0) scale(1.04);
+}
+
+body.home-shinkai .sk-hero-vertical {
+  translate: calc(var(--sk-px) * -16px) calc(var(--sk-py) * -8px);
+}
+
+body.home-shinkai .sk-cord {
+  translate: 0 calc(var(--sk-scroll) * 36px);
+  opacity: calc(1 - var(--sk-scroll) * 0.45);
+}
+
+/* 卡片 3D tilt + 光晕跟随（变量由 JS 注入，手机无 hover 不触发） */
+body.home-shinkai .card-main,
+body.home-shinkai .category-card,
+body.home-shinkai .card-row .card-link {
+  --sk-mx: 50%;
+  --sk-my: 50%;
+  --sk-rx: 0deg;
+  --sk-ry: 0deg;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+body.home-shinkai .card-main::after,
+body.home-shinkai .category-card::after,
+body.home-shinkai .card-row .card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--sk-mx) var(--sk-my),
+    rgb(255 190 150 / 0.22),
+    rgb(255 150 190 / 0.1) 42%,
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.45s var(--sk-ease);
+  pointer-events: none;
+}
+
+body.home-shinkai .card-row .card-link {
+  position: relative;
+  overflow: hidden;
+}
+
+body.home-shinkai .card-main:hover::after,
+body.home-shinkai .category-card:hover::after,
+body.home-shinkai .card-row .card-link:hover::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.home-shinkai .card-main:hover {
+    transform: perspective(1100px) rotateX(var(--sk-rx)) rotateY(var(--sk-ry)) translateY(-6px);
+  }
+
+  body.home-shinkai .category-card:hover {
+    transform: perspective(900px) rotateX(var(--sk-rx)) rotateY(var(--sk-ry)) translateY(-6px);
+  }
+
+  body.home-shinkai .card-row .card-link:hover {
+    transform: perspective(1000px) rotateX(var(--sk-rx)) rotateY(var(--sk-ry)) translateX(8px);
+  }
+}
+
+/* 分类 hover：天空渐变漫入 */
+body.home-shinkai .category-card {
+  background:
+    linear-gradient(165deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.035) 60%),
+    linear-gradient(200deg, rgb(70 90 220 / 0), rgb(255 122 89 / 0));
+  transition:
+    transform 0.55s var(--sk-ease),
+    border-color 0.4s var(--sk-ease),
+    box-shadow 0.55s var(--sk-ease),
+    background-color 0.55s var(--sk-ease);
+}
+
+body.home-shinkai .category-card:hover {
+  background:
+    linear-gradient(165deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05) 60%),
+    linear-gradient(200deg, rgb(70 90 220 / 0.34), rgb(200 90 180 / 0.26) 55%, rgb(255 122 89 / 0.34));
+}
+
+/* 滚动进度：彗星头 */
+body.home-shinkai .sk-progress span {
+  position: relative;
+}
+
+body.home-shinkai .sk-progress span::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(circle, #fff 0%, #ffd9a8 45%, rgb(255 150 90 / 0) 78%);
+  box-shadow:
+    0 0 16px 5px rgb(255 170 100 / 0.75),
+    -22px 0 22px -4px rgb(255 130 110 / 0.65);
+}
+
+/* 回顶流星按钮 */
+body.home-shinkai .sk-backtop {
+  overflow: visible;
+}
+
+body.home-shinkai .sk-backtop::before {
+  content: '';
+  position: absolute;
+  right: 78%;
+  bottom: 78%;
+  width: 54px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgb(255 190 150 / 0.95));
+  transform: rotate(38deg);
+  transform-origin: right center;
+  opacity: 0;
+  transition: opacity 0.35s var(--sk-ease), width 0.45s var(--sk-ease);
+  pointer-events: none;
+}
+
+body.home-shinkai .sk-backtop:hover::before {
+  opacity: 1;
+  width: 76px;
+}
+
+body.home-shinkai .sk-backtop:hover {
+  transform: translateY(-5px) translateX(3px);
+  box-shadow:
+    0 20px 44px -12px rgb(255 77 94 / 0.95),
+    0 0 38px -4px rgb(255 160 110 / 0.95);
+}
+
+/* 区块显现的层次：子元素轻微错峰 */
+body.home-shinkai [data-reveal] .section-title {
+  transition: opacity 0.8s var(--sk-ease), transform 0.8s var(--sk-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.home-shinkai .sk-title-line {
+    animation: none;
+    transform: none;
+    clip-path: none;
+  }
+
+  body.home-shinkai .sk-comet-sweep {
+    display: none;
+  }
+
+  body.home-shinkai .sk-hero-title,
+  body.home-shinkai .sk-eyebrow,
+  body.home-shinkai .sk-hero-actions,
+  body.home-shinkai .sk-chips,
+  body.home-shinkai .sk-stars,
+  body.home-shinkai .sk-hero-vertical,
+  body.home-shinkai .sk-cord {
+    translate: none;
+    transform: none;
+    animation: none;
+  }
+
+  body.home-shinkai .card-main:hover,
+  body.home-shinkai .category-card:hover,
+  body.home-shinkai .card-row .card-link:hover {
+    transform: none;
+  }
+}
+
+/* ================= 加码层：电影开场 / 可玩交互 / 滚动叙事 ================= */
+body.home-shinkai .sk-hero { --sk-time: 0.5; --sk-star-alpha: 1; }
+body.home-shinkai .sk-hero-img {
+  filter: brightness(calc(1.28 - var(--sk-time) * 0.62)) saturate(calc(0.92 + var(--sk-time) * 0.35))
+    hue-rotate(calc((0.5 - var(--sk-time)) * -14deg));
+  transition: filter 0.25s var(--sk-ease);
+}
+body.home-shinkai .sk-hero-shade { opacity: calc(0.55 + var(--sk-time) * 0.45); }
+
+/* 电影开场幕布 */
+body.home-shinkai .sk-curtain { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+body.home-shinkai .sk-curtain-top, body.home-shinkai .sk-curtain-bottom {
+  position: absolute; left: 0; right: 0; height: 50.5%; background: #05071c;
+  transition: transform 1.05s var(--sk-ease) 0.18s;
+}
+body.home-shinkai .sk-curtain-top { top: 0; }
+body.home-shinkai .sk-curtain-bottom { bottom: 0; }
+body.home-shinkai .sk-curtain-word {
+  position: absolute; inset: 0; display: grid; place-items: center; color: #ffd9a8;
+  letter-spacing: 0.55em; text-indent: 0.55em; font-size: 14px;
+  transition: opacity 0.4s var(--sk-ease);
+}
+body.home-shinkai.sk-open .sk-curtain-top { transform: translateY(-101%); }
+body.home-shinkai.sk-open .sk-curtain-bottom { transform: translateY(101%); }
+body.home-shinkai.sk-open .sk-curtain-word { opacity: 0; }
+
+/* 标题逐字落字 */
+body.home-shinkai .sk-tchar {
+  display: inline-block; opacity: 0;
+  transform: translateY(0.55em) rotate(2deg); filter: blur(6px);
+  text-shadow: 0 0 26px rgb(255 190 150 / 0.0);
+  transition: opacity 0.85s var(--sk-ease), transform 0.95s var(--sk-ease), filter 0.85s var(--sk-ease);
+  transition-delay: calc(0.55s + var(--i) * 0.11s);
+}
+body.home-shinkai.sk-open .sk-tchar, body.home-shinkai .sk-hero-title .sk-tchar { }
+body.home-shinkai.sk-open .sk-tchar {
+  opacity: 1; transform: none; filter: blur(0);
+  text-shadow: 0 0 30px rgb(255 180 140 / 0.35);
+}
+
+/* 红绳微风摆动 */
+body.home-shinkai .sk-cord { transform-origin: 50% 100%; animation: sk-cord-sway 7s var(--sk-ease) infinite alternate; }
+@keyframes sk-cord-sway { from { transform: rotate(-0.35deg) translateY(0); } to { transform: rotate(0.35deg) translateY(-7px); } }
+
+/* 结绳按钮 */
+body.home-shinkai .sk-knot-btn {
+  position: absolute; right: 24%; bottom: 15%; z-index: 6; width: 64px; height: 64px;
+  display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; color: #ffe9d2;
+}
+body.home-shinkai .sk-knot-ring {
+  position: absolute; inset: 8px; border: 3px solid #ff4d5e; border-radius: 50%;
+  box-shadow: 0 0 22px rgb(255 77 94 / 0.75), inset 0 0 14px rgb(255 179 107 / 0.65);
+  animation: sk-knot-pulse 2.6s var(--sk-ease) infinite alternate;
+}
+body.home-shinkai .sk-knot-label { font-size: 12px; letter-spacing: 0.2em; text-indent: 0.2em; text-shadow: 0 1px 8px #000; }
+body.home-shinkai .sk-knot-btn:hover .sk-knot-ring { box-shadow: 0 0 36px rgb(255 77 94 / 0.95), inset 0 0 20px rgb(255 179 107 / 0.9); }
+body.home-shinkai .sk-knot-btn:disabled { opacity: 0.45; cursor: wait; }
+body.home-shinkai .sk-knot-btn.is-pulled .sk-knot-ring { animation: sk-knot-pull 0.7s var(--sk-ease); }
+@keyframes sk-knot-pull { 40% { transform: scale(1.45); } }
+
+/* 黄昏时刻滑杆 */
+body.home-shinkai .sk-time-panel {
+  position: absolute; right: 24px; bottom: 88px; z-index: 6; width: 218px; padding: 12px 16px;
+  border: 1px solid var(--sk-border); border-radius: 16px; color: var(--sk-ink);
+  background: rgb(10 14 44 / 0.42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+body.home-shinkai .sk-time-label { font-size: 12px; letter-spacing: 0.32em; color: #ffd9a8; }
+body.home-shinkai .sk-time-track { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; }
+body.home-shinkai .sk-time-track input[type='range'] {
+  flex: 1; appearance: none; -webkit-appearance: none; height: 44px; background: transparent; cursor: pointer;
+}
+body.home-shinkai .sk-time-track input[type='range']::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, #9fd8ff, #ffb36b 48%, #ff7a9e 72%, #1b2358);
+}
+body.home-shinkai .sk-time-track input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7e6, #ffb36b 60%, #ff7a59);
+  box-shadow: 0 0 16px rgb(255 179 107 / 0.9); border: 2px solid rgb(255 255 255 / 0.85);
+}
+body.home-shinkai .sk-time-track input[type='range']::-moz-range-track {
+  height: 6px; border-radius: 999px; background: linear-gradient(90deg, #9fd8ff, #ffb36b 48%, #ff7a9e 72%, #1b2358);
+}
+body.home-shinkai .sk-time-track input[type='range']::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.85);
+  background: radial-gradient(circle at 35% 35%, #fff7e6, #ffb36b 60%, #ff7a59);
+  box-shadow: 0 0 16px rgb(255 179 107 / 0.9);
+}
+body.home-shinkai .sk-time-hint { margin: 2px 0 0; font-size: 12px; color: var(--sk-muted); text-align: center; letter-spacing: 0.3em; text-indent: 0.3em; }
+body.home-shinkai .sk-sky-hint {
+  position: absolute; left: 24px; bottom: 88px; z-index: 5; margin: 0; font-size: 12px;
+  letter-spacing: 0.28em; color: rgb(255 240 220 / 0.75); text-shadow: 0 1px 10px #000;
+  animation: sk-hint-breathe 3.4s var(--sk-ease) infinite alternate;
+}
+@keyframes sk-hint-breathe { from { opacity: 0.45; } to { opacity: 1; } }
+
+/* 云雾上涌转场 */
+body.home-shinkai .sk-cloud-surge {
+  position: absolute; left: -10%; right: -10%; bottom: -16%; height: 42%; z-index: 4; pointer-events: none;
+  background: radial-gradient(55% 90% at 30% 100%, rgb(190 200 255 / 0.34), transparent 70%),
+    radial-gradient(50% 85% at 72% 100%, rgb(255 190 205 / 0.28), transparent 70%);
+  filter: blur(18px); opacity: calc(var(--sk-scroll) * 1.15);
+  transform: translateY(calc((1 - var(--sk-scroll)) * 46%));
+}
+
+/* 按钮涟漪 */
+body.home-shinkai .sk-btn { position: relative; overflow: hidden; }
+body.home-shinkai .sk-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.75), transparent 65%);
+  transform: translate(-50%, -50%) scale(0); animation: sk-ripple 0.75s var(--sk-ease) forwards;
+}
+@keyframes sk-ripple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+/* 导航滚动收缩 */
+body.home-shinkai .site-header { transition: transform 0.5s var(--sk-ease), background-color 0.5s var(--sk-ease), backdrop-filter 0.5s var(--sk-ease); }
+body.home-shinkai .site-header.sk-nav-compact { transform: scale(0.985) translateY(-4px); }
+
+/* 精选横向电影胶片卷轴 */
+body.home-shinkai .sk-band { position: relative; }
+body.home-shinkai .sk-band::before, body.home-shinkai .sk-band::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 14px; pointer-events: none; opacity: 0.5;
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.5) 3.2px, transparent 3.6px);
+  background-size: 34px 14px; background-repeat: repeat-x;
+}
+body.home-shinkai .sk-band::before { top: 54px; }
+body.home-shinkai .sk-band::after { bottom: 34px; }
+body.home-shinkai .featured-grid {
+  display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 32px;
+  padding: 26px 4px 30px; cursor: grab; scrollbar-width: none; perspective: 1200px;
+}
+body.home-shinkai .featured-grid::-webkit-scrollbar { display: none; }
+body.home-shinkai .featured-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+body.home-shinkai .featured-main { flex: 0 0 min(78%, 760px); scroll-snap-align: center; transform: rotateY(2.5deg); }
+body.home-shinkai .featured-side {
+  flex: 0 0 min(86%, 430px); scroll-snap-align: center; transform: rotateY(-2.5deg);
+  border-left: 0 !important; padding-left: 0 !important;
+}
+body.home-shinkai .sk-film-progress {
+  height: 3px; margin: 4px 4px 0; border-radius: 999px; background: rgb(255 255 255 / 0.14); overflow: hidden;
+}
+body.home-shinkai .sk-film-progress span {
+  display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(0.12);
+  background: linear-gradient(90deg, var(--sk-cord), var(--sk-gold)); box-shadow: 0 0 12px rgb(255 140 110 / 0.8);
+}
+body.home-shinkai .sk-film-hint { margin: 10px 0 0; text-align: center; font-size: 12px; letter-spacing: 0.3em; color: var(--sk-faint); }
+
+/* 标语区旧图景深背景 */
+body.home-shinkai .sk-tagline {
+  background-image: linear-gradient(rgb(10 13 42 / 0.72), rgb(10 13 42 / 0.82)), url('/images/shinkai-sky.jpg');
+  background-size: cover; background-position: center 68%; background-attachment: scroll;
+}
+
+/* 分类星图星座 */
+body.home-shinkai .sk-category-band { position: relative; overflow: hidden; }
+body.home-shinkai .sk-constellation { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+body.home-shinkai .sk-const path {
+  fill: none; stroke: rgb(170 205 255 / 0.55); stroke-width: 1.6;
+  stroke-dasharray: 900; stroke-dashoffset: 900; transition: stroke-dashoffset 1.1s var(--sk-ease), opacity 0.5s var(--sk-ease);
+  opacity: 0.35;
+}
+body.home-shinkai .sk-const circle { fill: #dfeaff; opacity: 0.4; transition: opacity 0.5s var(--sk-ease); filter: drop-shadow(0 0 6px rgb(170 205 255 / 0.9)); }
+body.home-shinkai .sk-category-band:has(.category-grid > li:nth-child(1) .category-card:hover) .sk-const-1 path,
+body.home-shinkai .sk-category-band:has(.category-grid > li:nth-child(2) .category-card:hover) .sk-const-2 path,
+body.home-shinkai .sk-category-band:has(.category-grid > li:nth-child(3) .category-card:hover) .sk-const-3 path,
+body.home-shinkai .sk-category-band:has(.category-grid > li:nth-child(4) .category-card:hover) .sk-const-4 path {
+  stroke-dashoffset: 0; opacity: 1;
+}
+body.home-shinkai .sk-category-band:has(.category-card:hover) .sk-const circle { opacity: 1; }
+body.home-shinkai .sk-category-band .container-page { position: relative; z-index: 1; }
+
+@media (max-width: 760px) {
+  body.home-shinkai .sk-time-panel { right: 12px; left: 12px; width: auto; bottom: 64px; padding: 6px 14px; }
+  body.home-shinkai .sk-sky-hint { display: none; }
+  body.home-shinkai .sk-knot-btn { right: 6%; bottom: 24%; width: 56px; height: 56px; }
+  body.home-shinkai .featured-main { flex-basis: 88%; transform: none; }
+  body.home-shinkai .featured-side { flex-basis: 88%; transform: none; }
+  body.home-shinkai .sk-tagline { background-attachment: scroll; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.home-shinkai .sk-curtain { display: none; }
+  body.home-shinkai .sk-tchar { opacity: 1; transform: none; filter: none; transition: none; }
+  body.home-shinkai .sk-cord, body.home-shinkai .sk-sky-hint, body.home-shinkai .sk-knot-ring { animation: none; }
+  body.home-shinkai .featured-grid { scroll-snap-type: none; }
+}
+
+/* 迭代二：滑杆移至右上避开人物，手机避让 */
+body.home-shinkai .sk-time-panel { top: calc(var(--header-height) + 28px); bottom: auto; }
+@media (max-width: 760px) {
+  body.home-shinkai .sk-time-panel { top: auto; bottom: 56px; }
+  body.home-shinkai .sk-scroll-hint { display: none; }
+  body.home-shinkai .sk-knot-btn { right: 16%; bottom: 27%; }
+}
+
+body.home-shinkai .sk-hero-vertical { right: 266px; }
+@media (max-width: 760px){ body.home-shinkai .sk-hero-vertical { display:none; } }

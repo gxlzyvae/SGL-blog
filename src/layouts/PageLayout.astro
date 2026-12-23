@@ -17,19 +17,47 @@ interface Props {
 }
 
 const { title, description, eyebrow, lead, image, noindex = false, jsonLd } = Astro.props;
+
+// 刊头横幅：两张原创主视觉按页面不同裁切
+const path = Astro.url.pathname;
+const banners: Record<string, { src: string; pos: string }> = {
+  '/blog': { src: '/images/shinkai-sky.jpg', pos: '70% 38%' },
+  '/categories': { src: '/images/shinkai-sky.jpg', pos: '30% 30%' },
+  '/archives': { src: '/images/shinkai-characters.jpg', pos: '72% 62%' },
+  '/library': { src: '/images/shinkai-sky.jpg', pos: '55% 72%' },
+  '/movies': { src: '/images/shinkai-characters.jpg', pos: '68% 30%' },
+  '/photos': { src: '/images/shinkai-sky.jpg', pos: '82% 55%' },
+  '/about': { src: '/images/shinkai-characters.jpg', pos: '78% 68%' },
+  '/friends': { src: '/images/shinkai-sky.jpg', pos: '40% 62%' },
+  '/ecommerce-tools': { src: '/images/shinkai-characters.jpg', pos: '60% 42%' },
+  '/search': { src: '/images/shinkai-sky.jpg', pos: '65% 25%' },
+};
+const key = Object.keys(banners).find((k) => path.startsWith(k)) ?? '/blog';
+const banner = banners[key];
+const titleChars = [...title];
 ---
 
 <BaseLayout title={title} description={description} image={image} noindex={noindex} jsonLd={jsonLd}>
   <header class="page-head">
+    <div class="page-head-bg" aria-hidden="true">
+      <img src={banner.src} alt="" width="2048" height="1152" loading="eager" decoding="async" style={`object-position:${banner.pos}`} />
+    </div>
+    <div class="page-head-shade" aria-hidden="true"></div>
     <div class="container-page">
       {eyebrow && <p class="kicker page-eyebrow">{eyebrow}</p>}
       <div class="page-head-row">
-        <h1 class="page-title">{title}</h1>
+        <h1 class="page-title" aria-label={title}>{titleChars.map((c, i) => <span class="sk-tchar" style={`--i:${i}`} aria-hidden="true">{c}</span>)}</h1>
         <div class="page-actions">
           <slot name="actions" />
         </div>
       </div>
       {lead && <p class="page-lead">{lead}</p>}
+      <svg class="page-cord" viewBox="0 0 420 26" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="sk-cord-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff4d5e" /><stop offset="0.6" stop-color="#ff7a59" /><stop offset="1" stop-color="#ffb36b" stop-opacity="0" />
+        </linearGradient></defs>
+        <path d="M2 16 C 90 2, 180 24, 270 10 S 390 4, 418 12" />
+      </svg>
     </div>
   </header>
 
